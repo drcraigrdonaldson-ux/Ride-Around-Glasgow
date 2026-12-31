@@ -71,7 +71,9 @@ def make(tg, spec, k_=1.):
     isH = (db == 3).all(1); isHand = np.isin(db, (6, 9)).any(1); u, t = sub(Tb, isH | ((db == 2).any(1) & (cb[:, 1] > neck - .035) & (np.abs(cb[:, 0]) < .07))); part(V[u], t, u, 0, spec.get('head', 2100)); u, t = sub(Tb, isHand); part(V[u], t, u, 0, 760)
     for e in ('helper-l-eye', 'helper-r-eye'): u, t = sub(tris(e), slice(None)); part(V[u], t, u, 6, 50)
     ct = V[Tt].mean(1); dt = dom[Tt]; hip = J[10, 1]; hem = hip - .015 if spec['coat'] else hip + spec.get('hem', -.03)
-    up = (np.isin(dt, (1, 2, 4, 5, 7, 8)).any(1) | ((dt == 3).any(1) & (ct[:, 1] < neck + .045)) | (ct[:, 1] > hem)) & (ct[:, 1] > hem) & (ct[:, 1] < neck + .05); u, t = sub(Tt, up); P = V[u]; o = np.full(len(u), spec.get('thick', .013)); o += .012 * np.clip((hem + .25 - P[:, 1]) / .25, 0, 1); o = np.where(P[:, 1] > neck - .01, .022, o); part(cloth(P, t, o, 9, .0035, 1), t, u, 1, 2300)
+    up = (np.isin(dt, (1, 2, 4, 5, 7, 8)).any(1) | ((dt == 3).any(1) & (ct[:, 1] < neck + .045)) | (ct[:, 1] > hem)) & (ct[:, 1] > hem) & (ct[:, 1] < neck + .05); u, t = sub(Tt, up); P = V[u]; o = np.full(len(u), spec.get('thick', .013)); o += .012 * np.clip((hem + .25 - P[:, 1]) / .25, 0, 1); o = np.where(P[:, 1] > neck - .01, .022, o); C_ = cloth(P, t, o, 9, .0035, 1)
+    if spec.get('puffer'): n_ = normals(C_, t); C_ = C_ + n_ * (.026 * np.sqrt(np.abs(np.sin((P[:, 1] + np.abs(P[:, 0]) * .75) * np.pi / .085))) * np.clip((neck + .02 - P[:, 1]) / .05, .3, 1))[:, None]
+    part(C_, t, u, 1, 3200 if spec.get('puffer') else 2300)
     legs = (ct[:, 1] < hip + .09) & (ct[:, 1] > .03); u, t = sub(Tt, legs); P = V[u].copy(); L = np.where(P[:, 0] > 0, 10, 13)
     k = np.clip((J[11, 1] + .08 - P[:, 1]) / .45, 0, 1)[:, None]; ax = np.where((P[:, 0] > 0)[:, None], J[12], J[15]); kn = np.where((P[:, 0] > 0)[:, None], J[11], J[14]); f = np.clip((kn[:, 1:2] - P[:, 1:2]) / (kn[:, 1:2] - ax[:, 1:2]), 0, 1.2); c = kn + (ax - kn) * f; r = P - c; r[:, 1] = 0; l = np.linalg.norm(r, axis=1, keepdims=True); P += r / np.maximum(l, 1e-4) * np.maximum(0, spec.get('leg', .068) - l) * k; part(cloth(P, t, np.full(len(u), .009), 5, .003, 2), t, u, 2, 1500)
     foot = np.isin(dom[Tb], (12, 15)).any(1) & (cb[:, 1] < .115); u, t = sub(Tb, foot); P = cloth(V[u], t, np.full(len(u), .009), 26); y = P[:, 1]; P[:, 1] = np.where(y < .022, np.minimum(y, .0), y); P[:, 1] = np.maximum(P[:, 1], -.006) + .006; part(P, t, u, 4, 700)
@@ -92,7 +94,8 @@ def make(tg, spec, k_=1.):
         p, t, _, _ = marching_cubes(d, 0); p = p * .0065 + [X_[0][0], X_[1][0], X_[2][0]]; p, t = dec(p, t, int((1500 if lo else 1000) * k_)); w = np.zeros((len(p), 16)); f = np.clip((c[1] - .1 - p[:, 1]) / .12, 0, .75) if lo else np.zeros(len(p)); w[:, 3] = 1 - f; w[:, 2] = f; out.append((p, normals(p, t), t, w, 3))
     P = np.vstack([o[0] for o in out]); N = np.vstack([o[1] for o in out]); w = np.vstack([o[3] for o in out]); pid = np.concatenate([np.full(len(o[0]), o[4]) for o in out]); b = np.cumsum([0] + [len(o[0]) for o in out]); T = np.vstack([o[2] + b[i] for i, o in enumerate(out)]); return dict(P=P, N=N, T=T, W=w, part=pid, J=J, H=H)
 M = [('caucasian-male-young', 1), ('universal-male-young-averagemuscle-averageweight', .25), ('universal-male-young-minmuscle-averageweight', .75), ('proportions/male-young-averagemuscle-averageweight-idealproportions', .6), ('height/male-young-averagemuscle-averageweight-maxheight', .15)]; Wm = [('caucasian-female-young', 1), ('universal-female-young-averagemuscle-averageweight', .5), ('universal-female-young-averagemuscle-minweight', .5), ('proportions/female-young-averagemuscle-averageweight-idealproportions', .6), ('height/female-young-averagemuscle-averageweight-maxheight', .15)]; O = [('caucasian-male-old', 1), ('universal-male-old-averagemuscle-averageweight', .7), ('universal-male-old-averagemuscle-maxweight', .3), ('proportions/male-old-averagemuscle-averageweight-idealproportions', .5)]
-SPEC = [(M, dict(coat=0, hair='short')), (Wm, dict(coat=.52, hair='long', thick=.015, leg=.05)), (O, dict(coat=.46, hair='short', thick=.02)), (Wm, dict(coat=0, hair='long', leg=.055, hl=-.02, hem=-.05)), (M, dict(coat=0, hair='none', head=2600, hem=-.045, leg=.06, thick=.016))]
+SPEC = [(M, dict(coat=0, hair='short')), (Wm, dict(coat=.52, hair='long', thick=.015, leg=.05)), (O, dict(coat=.46, hair='short', thick=.02)), (Wm, dict(coat=0, hair='long', leg=.055, hl=-.02, hem=-.05)), (M, dict(coat=0, hair='none', head=2600, hem=-.045, leg=.06, thick=.016)),
+  (M, dict(coat=0, hair='short', puffer=1, leg=.085, hem=-.05)), (Wm, dict(coat=0, hair='long', puffer=1, leg=.082, hem=-.05)), (O, dict(coat=0, hair='short', leg=.08, thick=.024, hem=-.08)), (Wm, dict(coat=.36, hair='long', thick=.02, leg=.05, hl=-.02))]
 def align(a, b): a, b = a / np.linalg.norm(a), b / np.linalg.norm(b); v = np.cross(a, b); s = np.linalg.norm(v); return np.eye(3) if s < 1e-6 else R(v / s, np.degrees(np.arctan2(s, a @ b)))
 def pose(J, rot, off=(0, 0, 0)): # rot: bone -> local rotation in world axes, applied about the joint
     G = []; 
@@ -117,8 +120,8 @@ def gait(J, t, amp=1, brolly=False):
         if brolly and s < 0: r[a] = R(X, -28) @ A[a]; r[a + 1] = R(X, -108) @ A[a + 1]
         else: r[a + 2] = A[a + 2]; r[a] = R(X, -sw - 2) @ A[a]; r[a + 1] = R(X, -(12 + 9 * amp * (1 - np.cos(2 * np.pi * (p + .5))))) @ A[a + 1]
     tw = 5 * np.cos(2 * np.pi * t) * amp; r[0] = R(Y, tw) @ R(Z, 2.2 * np.sin(2 * np.pi * t) * amp); r[1] = R(Y, -tw * 1.1); r[2] = R(Y, -tw * .7) @ R(X, 2.5); r[3] = R(Y, tw * .8); return r
-people = [make(*s) for s in SPEC]; far = [make(*s, .13) for s in SPEC[:4]]; NF = 32; clips = []
-for m in people[:4]:
+people = [make(*s) for s in SPEC]; far = [make(*s, .13) for s in SPEC]; NF = 32; clips = []
+for m in people:
     low = lambda G: skin(m, G)[:, 1].min(); c = []
     for amp, br in ((1, 0), (0, 0), (1, 1), (0, 1)):
         fr = []
@@ -136,7 +139,7 @@ def mesh(m, bones=True):
     return e
 for i, m in enumerate(people):
     e = mesh(m); 
-    if i < 4: e['clip'] = put(clips[i].astype(np.float16))
+    if i != 4: e['clip'] = put(clips[i].astype(np.float16))
     meta['people'].append(e); print(i, e['n'], 'verts', e['t'], 'tris', 'height', e['H'])
 meta['far'] = [mesh(m) for m in far]; print('far', [e['t'] for e in meta['far']])
 # ---- bronzes: a horse sculpted as a smooth distance field, plus posed figures
@@ -167,6 +170,12 @@ def statue(name, parts, n):
 hv, hf = horse(); rd = seated(people[2]); cloak = seated(people[1])
 sad = field([('e', (0, 1.6, -.02), (.33, .1, .36), .05), ('e', (0, 1.48, -.12), (.345, .25, .42), .04), ('c', (.36, 1.4, .05), (.37, .98, .12), .012, .012, .01), ('c', (-.36, 1.4, .05), (-.37, .98, .12), .012, .012, .01), ('c', (.07, 1.78, 1.42), (.06, 1.72, .22), .012, .012, .01), ('c', (-.07, 1.78, 1.42), (-.06, 1.72, .22), .012, .012, .01)], (-.5, .9, -.7), (.5, 2, 1.6), .012)
 statue('rider', [(hv, hf), sad, (rd + [0, 1.74, -.03], people[2]['T'])], 16000); statue('queen', [(hv, hf), sad, (cloak + [0, 1.72, -.03], people[1]['T'])], 11000)
+def capsule(a, b, r0, r1, s=.008): return ('c', a, b, r0, r1, s)
+gp = [('e', (0, .03, -.045), (.043, .016, .05), .012), capsule((0, .036, -.085), (0, .05, -.15), .03, .036, .014)]
+for k, x in enumerate((-.033, -.011, .011, .033)):
+    l = (1, .96, 1, .9)[k]; q = [(x, .033, -.012), (x, .031, .024 * l), (x, -.002, .036 * l), (x, -.024, .016)]; gp += [capsule((x * .8, .032, -.05), q[0], .0145, .0135)] + [capsule(q[i], q[i + 1], (.013, .0115, .0105)[i], (.0115, .0105, .0095)[i], .004) for i in range(3)] + [('e', (x, .041, -.012), (.0105, .0075, .012), .004)]
+gp += [capsule((-.03, .022, -.055), (-.05, .008, -.018), .0165, .013), capsule((-.05, .008, -.018), (-.044, -.017, .012), .0125, .0105, .005)]
+statue('glove', [field(gp, (-.09, -.06, -.19), (.09, .09, .08), .0026)], 5200)
 st = people[2]; r = gait(st['J'], 0, .25); r.update({4: R(X, -30) @ rest(st['J'])[4], 5: R(X, -85) @ R(Y, -35) @ rest(st['J'])[5]}); G = pose(st['J'], r); p = skin(st, G); p[:, 1] -= p[:, 1].min(); statue('gent', [(p, st['T'])], 5000)
 open('assets/people.bin', 'wb').write(blob); json.dump(meta, open('data/people.json', 'w')); print(len(blob) / 1e6, 'MB')
 

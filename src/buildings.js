@@ -110,7 +110,7 @@ float fR=.9,fM=0.,fH=0.;
     float e=shop>.5?mix(.16,1.25,uNight):lit*mix(.04,1.15,uNight); fEm=rc*warm*e*(shop>.5?lit:1.);
     c=rc*.12*(1.-uNight)+.01; fR=.045+.03*n2.r; fM=0.; fAO=1.; fH=(n1.r-.5)*.03; gGlass=1.; wallN=vec2(0.); }
   } }
- fH*=mix(.25,1.,near);gWN=wallN*near;diffuseColor.rgb=c;
+ if(shop>.5&&v<4.2){fH=0.;wallN=vec2(0.);} fH*=mix(.25,1.,near);gWN=wallN*near;diffuseColor.rgb=c;
 }`;
 
 const wallMat = () => cityMat(new THREE.MeshStandardMaterial({ color: 0xffffff }), {

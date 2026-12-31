@@ -27,10 +27,15 @@ Stage covered: Queen Street, from about 73 Queen Street north to the George Squa
 - The smaller buildings between 78 and 100 Queen Street are generic, with measured heights only.
 - Ground-floor shopfront layouts. All shop names are invented.
 - Kerb lines (from typical road widths), dropped kerbs, tactile paving, drains, covers, yellow lines and stop-line positions.
+- Parked cars and vans, awnings, pavement signs, planters, fallen leaves and litter, road patches and cracks: invented to look lived-in, not recorded.
+- Street name plate positions and lettering. The names are real; the plates are placed on corners by rule.
+- The vehicle mix. The taxi is a generic people carrier with a roof sign, not a real taxi model.
 - Traffic-signal timings, pole positions and the number of signal heads.
 - Paving slab sizes and patterns; lamp post design.
 - Bronze reliefs on the Duke's pedestal are suggestive shapes, not copies.
 - The horse's pose and the Duke's likeness are approximate.
+
+- Weather is for atmosphere. How snow lies, how fast it thaws and how thick the mist gets are by eye. The sun follows Glasgow's latitude in mid-October.
 
 ## Known to be out of date
 - **George Square** still shows the old red surface and pre-2025 statue positions. The square was rebuilt in 2025-26 and most statues moved. Waiting for a decision on which version to show.
@@ -38,4 +43,5 @@ Stage covered: Queen Street, from about 73 Queen Street north to the George Squa
 
 ## Not yet done
 - Comparison with reference photographs.
-- Individual street name signs, compressed (KTX2) textures and loading by map block.
+- Frame rate on real phones and laptops, and a check for flicker.
+- Compressed (KTX2) textures and loading by map block.

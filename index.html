@@ -21,6 +21,7 @@ button:hover{background:#2a3038}button:focus-visible{outline:3px solid var(--o);
 #title p{margin:18px 0 22px;max-width:44ch}#title>*{pointer-events:auto}
 #go{align-self:flex-start;background:var(--o);color:#1a0c02;font-size:21px;min-height:58px;padding:5px 28px 0}#go:hover{background:#ff8b3d}
 #title small{margin-top:18px;font-size:13px;opacity:.75;max-width:70ch}#title a{color:inherit}
+@media (max-height:520px){#title h1{font-size:44px;max-width:none}#title p{margin:8px 0 12px}#title small{margin-top:10px;font-size:12px}#title{padding:18px 28px}}
 .ride #title{opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
 .hud{opacity:0;pointer-events:none;transition:opacity .5s}.ride .hud{opacity:1;pointer-events:auto}.clean .hud{opacity:0!important;pointer-events:none!important}
 #tl{position:fixed;left:max(16px,env(safe-area-inset-left));top:16px;pointer-events:none!important;text-shadow:0 1px 10px #000a}
@@ -29,19 +30,19 @@ button:hover{background:#2a3038}button:focus-visible{outline:3px solid var(--o);
 #map{position:fixed;right:max(16px,env(safe-area-inset-right));top:16px;width:clamp(104px,19vw,168px);aspect-ratio:1;border-radius:50%;border:3px solid var(--ink);cursor:pointer;background:#343a42}
 .big #map{width:min(94vw,86vh);border-radius:6px;right:50%;top:50%;transform:translate(50%,-50%);z-index:5}
 #btns{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:18px;display:flex;gap:8px;flex-wrap:wrap}
-#panel{position:fixed;left:16px;bottom:74px;background:#14181deb;border-radius:6px;padding:16px;display:none;max-width:min(420px,calc(100vw - 32px))}#panel.on{display:block}#panel h2{font-size:16px;margin:0 0 8px}#panel div{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}#panel div button{background:#2a3038}#panel div button[aria-pressed=true]{background:var(--ink)}#panel p{font-size:14px;margin:0 0 12px;opacity:.85}
+#panel{position:fixed;left:16px;bottom:74px;background:#14181deb;border-radius:6px;padding:16px;display:none;max-width:min(420px,calc(100vw - 32px))}#panel.on{display:block;max-height:calc(100vh - 170px);max-height:calc(100dvh - 170px);overflow-y:auto}#panel h2{font-size:16px;margin:0 0 8px}#panel div{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}#panel div button{background:#2a3038}#panel div button[aria-pressed=true]{background:var(--ink)}#panel p{font-size:14px;margin:0 0 12px;opacity:.85}
 #cap{position:fixed;left:50%;bottom:92px;transform:translate(-50%,10px);max-width:min(560px,86vw);padding:12px 20px 9px;background:var(--ink);color:var(--dk);border-radius:4px;font-size:19px;font-weight:600;text-align:center;opacity:0;transition:.25s;pointer-events:none!important}.ride #cap.on{opacity:1;transform:translate(-50%,0)}.ride #cap:not(.on){opacity:0}
 #place{position:fixed;right:16px;bottom:18px;width:min(360px,calc(100vw - 32px));background:#9c4326;padding:16px 18px 13px;border-radius:4px;transform:translateY(20px);transition:.4s;pointer-events:none!important}.ride #place{opacity:0}.ride #place.on{opacity:1;transform:none}#place h2{margin:0 0 4px;font-size:22px;line-height:1.05}#place p{margin:0;font-size:16px}
 #stick{position:fixed;display:none;width:120px;height:120px;margin:-60px;border-radius:50%;border:2px solid #fff8;background:#0003;pointer-events:none}#nub{position:absolute;inset:34px;border-radius:50%;background:#fffc}
 #bbrake{display:none}.touch.ride #bbrake{display:block;position:fixed;right:18px;bottom:26px;width:78px;height:78px;border-radius:50%;padding:4px 0 0}
-.touch #btns{bottom:auto;top:92px;flex-direction:column;align-items:flex-start}.touch #place{bottom:auto;top:calc(clamp(104px,19vw,168px) + 32px);width:min(300px,62vw);padding:12px 14px 9px}.touch #place p{font-size:14px}.touch #cap{bottom:128px;font-size:17px}.touch #panel{bottom:auto;top:92px;z-index:4;left:116px;max-width:calc(100vw - 132px)}
+.touch #btns{bottom:auto;top:92px;flex-direction:column;align-items:flex-start}.touch #place{bottom:auto;top:calc(clamp(104px,19vw,168px) + 32px);width:min(300px,62vw);padding:12px 14px 9px}.touch #place p{font-size:14px}.touch #cap,.ride #cap{bottom:auto;top:26%}.touch #cap{font-size:17px}.touch #panel{bottom:auto;top:92px;z-index:4;left:116px;max-width:calc(100vw - 132px)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <canvas id="c" tabindex="0" aria-label="3D view of Glasgow city centre"></canvas>
 <div id="title"><h1>Ride Around Glasgow</h1><p>George Square to Buchanan Street, by bike, in whatever weather you fancy. Find 40 golden cones.</p><button id="go">Get on your bike</button>
-<small>Unofficial fan project, not affiliated with Glasgow City Council or Glasgow Life. Shop names are invented. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</small></div>
+<small>Unofficial fan project, not affiliated with Glasgow City Council or Glasgow Life. Shop names are invented. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Vehicle models adapted from <a href="https://sketchfab.com/3d-models/20f9af9b8a404d5cb022ac6fe87f21f5">Comrade1280</a>, <a href="https://sketchfab.com/3d-models/f69de1315bb049c8946d57f6006acd73">Max</a> and <a href="https://sketchfab.com/3d-models/e559f6bccecf44a2b73e1da8ffce6b66">CvO</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="https://github.com/drcraigrdonaldson-ux/Ride-Around-Glasgow/blob/queen-street-preview/CREDITS.md">All credits</a>.</small></div>
 <div id="tl" class="hud"><div id="street"></div><p><b id="kmh">0</b> mph</p><p>Golden cones <b id="cones"></b></p></div>
 <canvas id="map" class="hud" width="300" height="300" role="button" aria-label="Open the map"></canvas>
 <div id="btns" class="hud"><button id="bmenu">Weather</button><button id="bbell">Bell</button><button id="bview">Camera</button><button id="bdrone">Drone</button></div>

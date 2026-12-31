@@ -8,9 +8,14 @@
 | Stone, brick, slate, asphalt, concrete and grass surfaces | Poly Haven: sandstone_blocks_08, large_sandstone_blocks_01, sandstone_blocks_04, brick_wall_10, concrete_wall_008, roof_slates_03, clean_asphalt, asphalt_04, leafy_grass | CC0 |
 | Skies | Poly Haven: kloppenheim_06_puresky, kloofendal_48d_partly_cloudy_puresky, belfast_sunset_puresky, overcast_soil_puresky | CC0 |
 | Base human body | MakeHuman project | CC0 (assets) |
+| Cars, estate, 4x4 and the taxi's body | "Generic passenger car pack" by Comrade1280, sketchfab.com/3d-models/20f9af9b8a404d5cb022ac6fe87f21f5. Changed: turned, scaled, recoloured, simplified, roof sign added | CC BY 4.0 |
+| Van | "Mercedes Benz Sprinter 2006" by Max, sketchfab.com/3d-models/f69de1315bb049c8946d57f6006acd73. Changed: maker's badges and interior removed, recoloured, simplified | CC BY 4.0 |
+| Parked bicycles | "bicycle" by CvO, sketchfab.com/3d-models/e559f6bccecf44a2b73e1da8ffce6b66. Changed: recoloured, simplified | CC BY 4.0 |
 | 3D engine | three.js | MIT |
 | Ambient occlusion | n8ao by N8Programs | CC0 1.0 |
-| Everything else: buildings, vehicles, bicycle, bronzes, signs, sound | Made for this project | MIT, see LICENSE |
+| Everything else: buildings, bus, your bicycle, bronzes, signs, sound | Made for this project | MIT, see LICENSE |
+
+The three CC BY models were obtained through the Objaverse collection.
 
 Used while researching but not included in the game: University of Glasgow Urban Big Data Centre 3D building models (CC BY 4.0, doi.org/10.5281/zenodo.13935339).
 
