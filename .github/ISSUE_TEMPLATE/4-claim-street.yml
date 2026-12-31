@@ -1,0 +1,16 @@
+name: Claim a street to build
+description: Tell others which stretch you are building
+title: "Street: "
+body:
+  - type: input
+    id: stretch
+    attributes:
+      label: Which stretch?
+      placeholder: Sauchiehall Street, from Cambridge Street to Rose Street
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: What will you work from?
+      description: Your own photos, openly licensed photos or official records. No Google Maps, Street View or Google Earth.

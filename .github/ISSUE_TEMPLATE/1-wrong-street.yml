@@ -1,0 +1,18 @@
+name: Something looks wrong on a street I know
+description: Tell us what doesn't match the real Glasgow. No coding needed.
+title: "Street: "
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where is it?
+      placeholder: Queen Street, opposite the Gallery of Modern Art
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What's wrong, and what should it look like?
+      description: Your own photos are welcome if nobody in them can be identified. Please don't add Street View images.
+    validations:
+      required: true
