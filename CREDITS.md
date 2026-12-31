@@ -17,8 +17,15 @@
 
 The three CC BY models were obtained through the Objaverse collection.
 
+## Photographs looked at while modelling Queen Street
+None of these pictures is included in the game; colours, materials and layouts were read from them. All from Wikimedia Commons.
+- "Mens Elite Race in Glasgow (53097219837)", Daniel from Glasgow, 2023, CC BY 2.0
+- "Queen Street" (geograph 727334), 2008; "Queen Street cornucopia" (4639477), 2015; "Max's Bar & Grill" (4685582), 2015; "Shuropody" (5593683), 2015; all Thomas Nugent, CC BY-SA 2.0
+- "Pop up fancy dress shop" (geograph 4968568), Richard Webb, 2015, CC BY-SA 2.0
+- "Glasgow Gallery of Modern Art 2", Gary Barber, 2004, CC BY-SA 2.0
+
 Used while researching but not included in the game: University of Glasgow Urban Big Data Centre 3D building models (CC BY 4.0, doi.org/10.5281/zenodo.13935339).
 
-No Google Maps, Street View or Google Earth material was used. All shop names are invented.
+No Google Maps, Street View or Google Earth material was used. Business names and positions come from OpenStreetMap (ODbL, `data/shops.json`) and are set in plain lettering. No logos or brand artwork are used, and no business shown is connected with or endorses this project.
 
 Unofficial fan project, not affiliated with Glasgow City Council or Glasgow Life.

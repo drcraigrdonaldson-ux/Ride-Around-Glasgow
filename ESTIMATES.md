@@ -18,14 +18,25 @@ Stage covered: Queen Street, from about 73 Queen Street north to the George Squa
 - Olympic House, 142 Queen Street (LB32821): 7 storeys, 9 bays, wide tripartite outer bays, 4 bays to George Square
 - Gallery of Modern Art (LB32818): 8-column Corinthian portico, five doorways, lantern with clock faces
 
+## Checked against photographs (2004-2023, listed in CREDITS.md)
+- 73-87 Queen Street: weathered grey-brown stone, small-paned sashes, black bar front with flower baskets, red Newsbox front
+- 69-71 Queen Street: red sandstone over a grey stone ground floor with a dark cornice
+- 78 Queen Street: white ribbed metal cladding
+- Royal Exchange Square pavilion: cream, with pink-red blinds
+- Gallery of Modern Art: darker stone, gilt lettering, mirrored pediment (plain silver tiles here, not a copy of the artwork)
+
+## Business names
+Real, from OpenStreetMap. Some entries were last checked in 2025 or 2026 and many have no date, so a few will have closed or moved. Fronts with no business on record are left unnamed. Lettering, shopfront colours and window displays are not the real ones, except where a colour is listed above.
+
 ## Estimated - please correct
-- **Stone colour of every building.** The listings say "ashlar" or "painted ashlar", not the shade. Olympic House is shown blond.
+- 69-71 and 78 Queen Street: number of windows, storey heights and anything above the part seen in the photograph.
+- **Stone colour of every building not listed above.** Olympic House is shown blond.
 - Exact window widths, spacing and floor-to-floor heights. The number of bays and storeys is right; the spacing is even by assumption.
 - Mouldings, capitals, door patterns, dormer count, chimney positions and pot numbers.
 - 100 Queen Street: six storeys plus two set-back floors is recorded; its nine bays and details are guessed.
 - 110 Queen Street: eight storeys of dark curved curtain wall is recorded; mullion spacing is guessed.
 - The smaller buildings between 78 and 100 Queen Street are generic, with measured heights only.
-- Ground-floor shopfront layouts. All shop names are invented.
+- Ground-floor shopfront layouts, except the order of the shops at 73-87.
 - Kerb lines (from typical road widths), dropped kerbs, tactile paving, drains, covers, yellow lines and stop-line positions.
 - Parked cars and vans, awnings, pavement signs, planters, fallen leaves and litter, road patches and cracks: invented to look lived-in, not recorded.
 - Street name plate positions and lettering. The names are real; the plates are placed on corners by rule.
@@ -42,6 +53,6 @@ Stage covered: Queen Street, from about 73 Queen Street north to the George Squa
 - LiDAR was flown around 2021, so anything built or demolished since is not in it.
 
 ## Not yet done
-- Comparison with reference photographs.
+- Comparison with reference photographs beyond Queen Street.
 - Frame rate on real phones and laptops, and a check for flicker.
 - Compressed (KTX2) textures and loading by map block.
