@@ -1,0 +1,41 @@
+# What is measured, what is recorded, and what is guessed
+
+Stage covered: Queen Street, from about 73 Queen Street north to the George Square corner. Everything outside that stretch is still first-draft and mostly generic.
+
+## Measured or mapped
+| Item | Source |
+|---|---|
+| Street layout, one-way streets, building outlines, 973 lamp posts, trees, traffic-signal locations, bus stops, benches, bins | OpenStreetMap extract, December 2026 |
+| Ground slopes | Scottish Government LiDAR phase 5, 50 cm class, resampled to 2 m |
+| Wall and roof heights for 524 of 529 mapped building shapes | Same LiDAR, median just inside each outline |
+| Gallery of Modern Art levels: pediment ridge 17.5 m, mansion roof 20.5 m, exchange hall 16 m, lantern top 37.5 m | LiDAR |
+| Duke of Wellington: 2.6 m pedestal, 3.6 m horse and rider | War Memorials Online; LiDAR gives 6.2 m overall |
+
+## Taken from official descriptions (Historic Environment Scotland listings)
+- 145-147 Queen Street and its south pair (LB32826): 3 storeys, 5 bays, giant Ionic order, attic windows in parapet panels
+- 73-87 Queen Street (LB32817): 4 storeys, 12 bays, centre six advanced, three surviving pediments, balustrade
+- 151-157 Queen Street (LB32819): 3 storeys and attic, 7 bays, giant Corinthian pilasters
+- Olympic House, 142 Queen Street (LB32821): 7 storeys, 9 bays, wide tripartite outer bays, 4 bays to George Square
+- Gallery of Modern Art (LB32818): 8-column Corinthian portico, five doorways, lantern with clock faces
+
+## Estimated - please correct
+- **Stone colour of every building.** The listings say "ashlar" or "painted ashlar", not the shade. Olympic House is shown blond.
+- Exact window widths, spacing and floor-to-floor heights. The number of bays and storeys is right; the spacing is even by assumption.
+- Mouldings, capitals, door patterns, dormer count, chimney positions and pot numbers.
+- 100 Queen Street: six storeys plus two set-back floors is recorded; its nine bays and details are guessed.
+- 110 Queen Street: eight storeys of dark curved curtain wall is recorded; mullion spacing is guessed.
+- The smaller buildings between 78 and 100 Queen Street are generic, with measured heights only.
+- Ground-floor shopfront layouts. All shop names are invented.
+- Kerb lines (from typical road widths), dropped kerbs, tactile paving, drains, covers, yellow lines and stop-line positions.
+- Traffic-signal timings, pole positions and the number of signal heads.
+- Paving slab sizes and patterns; lamp post design.
+- Bronze reliefs on the Duke's pedestal are suggestive shapes, not copies.
+- The horse's pose and the Duke's likeness are approximate.
+
+## Known to be out of date
+- **George Square** still shows the old red surface and pre-2025 statue positions. The square was rebuilt in 2025-26 and most statues moved. Waiting for a decision on which version to show.
+- LiDAR was flown around 2021, so anything built or demolished since is not in it.
+
+## Not yet done
+- Comparison with reference photographs.
+- Individual street name signs, compressed (KTX2) textures and loading by map block.

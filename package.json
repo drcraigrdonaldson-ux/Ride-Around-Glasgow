@@ -1,0 +1,16 @@
+{
+  "name": "ride-around-glasgow",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=esm --loader:.png=dataurl --outfile=app.js",
+    "watch": "esbuild src/main.js --bundle --format=esm --loader:.png=dataurl --outfile=app.js --servedir=. --watch"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "three": "^0.170.0"
+  },
+  "dependencies": {
+    "n8ao": "^2.1.2"
+  }
+}
