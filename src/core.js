@@ -16,7 +16,7 @@ export const pick = (a, r) => a[Math.floor(r() * a.length)];
 
 export const Q = {                                // quality, chosen at start and adjusted while running
   mobile: matchMedia('(pointer:coarse)').matches,
-  shot: new URLSearchParams(location.search).has('shot'),
+  shot: new URLSearchParams(location.search).has('shot'), detail: 1, level: 'medium',
 };
 
 // ---- terrain: measured ground levels (Scottish Government LiDAR), 2 m grid
@@ -72,7 +72,7 @@ export const U = {                                // uniforms shared by everythi
 };
 export const skyImg = {};
 export async function loadCore(progress = () => { }) {
-  const LN = 9, S = Q.mobile ? 512 : 1024, names = []; for (let i = 0; i < LN; i++) names.push('c' + i, 'n' + i); const skies = ['morning', 'day', 'dusk', 'rain']; let done = 0;
+  const LN = 9, S = Q.level === 'high' ? 1024 : 512, names = []; for (let i = 0; i < LN; i++) names.push('c' + i, 'n' + i); const skies = ['morning', 'day', 'dusk', 'rain']; let done = 0;
   const get = async n => { const i = await load('assets/' + n + '.jpg'); progress(++done / (names.length + skies.length)); return i; };
   const [a, b, imgs, sk] = await Promise.all([load(mapA), load(mapB), Promise.all(names.map(get)), Promise.all(skies.map(s => get('sky_' + s)))]);
   const cv = document.createElement('canvas'); cv.width = cv.height = S; const cg = cv.getContext('2d', { willReadFrequently: true });

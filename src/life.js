@@ -2,6 +2,7 @@
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { THREE, city, ground, groundNormal, rng, cityMat, U, clamp, lerp, dist, pick, Q, GRID } from './core.js';
 import { box, cyl, ell, lathe, limb, col3, merge } from './world.js';
+import { fuse } from './cull.js';
 import { PeopleMesh, rider, statueGeo } from './people.js';
 import { Fleet } from './vehicles.js';
 import { J, light, man, junctionAt } from './junctions.js';
@@ -47,6 +48,7 @@ export function makeBike(scene) {
   const Xa = new V3(1, 0, 0), qa = new THREE.Quaternion(), va = new V3(); const ik = (a, b, l1, l2, pole) => { const d = b.clone().sub(a), L = Math.min(d.length(), l1 + l2 - .002), x = (l1 * l1 - l2 * l2 + L * L) / (2 * L), h = Math.sqrt(Math.max(0, l1 * l1 - x * x)); d.normalize(); const p = pole.clone().addScaledVector(d, -pole.dot(d)).normalize(); return a.clone().addScaledVector(d, x).addScaledVector(p, h); };
   const beam = new THREE.SpotLight(0xffe9c0, 0, 26, .42, .7, 1.4); beam.position.set(0, .82, .5); beam.target.position.set(0, -.2, 9); lean.add(beam, beam.target);
   let roll = 0, cr = 0, cad = 0; const tmp = new V3();
+  for (const p of ped) p.userData.keep = 1; if (tail?.isMesh) tail.userData.keep = 1; fuse(root, mergeGeometries);
   return { root, lean, beam, tail, speed, first(on) { R.fp.value = on ? 1 : 0; hat.children.concat(pack.children).forEach(m => { m.layers.set(on ? 1 : 0); }); }, update(dt, s) {
     roll += s.v / .345 * dt; rear.rotation.x = front.rotation.x = roll; cad = lerp(cad, s.pedal ? clamp(s.v * .95 + 1.5, 0, 9.5) : 0, 1 - Math.exp(-dt * 6)); cr += cad * dt; crank.rotation.x = cr;
     steer.rotation.set(-.2, 0, 0); steer.rotateY(s.steer * .5); lean.rotation.z = -s.lean; lean.rotation.x = -s.wheelie; lean.position.set(0, Math.sin(s.wheelie) * .52, -.52 + .52 * Math.cos(s.wheelie)); lean.position.y += s.bob || 0;
@@ -74,7 +76,7 @@ export class Crowd {
   clear(x, z, t, cars) { for (const j of J) if (Math.hypot(j.x - x, j.z - z) < 24) return man(j, t) === 'g'; for (const c of cars) if (c.e) { const dx = x - c.x, dz = z - c.z, f = dx * Math.sin(c.a) + dz * Math.cos(c.a); if (f > -3 && f < 6 + c.v * 3.2 && Math.abs(dx * Math.cos(c.a) - dz * Math.sin(c.a)) < 6) return false; } return true; }
   update(dt, pl, rain, t = 0, cars = [], cam = pl) {
     const M = Crowd.M ||= new THREE.Matrix4(), q = Crowd.Q ||= new THREE.Quaternion(), v = new V3(), s = new V3(), Y = new V3(0, 1, 0); let hit = null, un = 0; this.pm.begin();
-    const draw = (p, amp, umb) => { const y = ground(p.x, p.z), D = Math.hypot(p.x - cam.x, p.z - cam.z); q.setFromAxisAngle(Y, p.a || 0); M.compose(v.set(p.x, y, p.z), q, s.set(p.h, p.h, p.h)); this.pm.put(p.v, D > (Q.mobile ? 14 : 30), M, p.ph, amp, umb ? 1 : 0, p.c); if (umb) { v.x += (-Math.cos(p.a) * .13 + Math.sin(p.a) * .24); v.z += (Math.sin(p.a) * .13 + Math.cos(p.a) * .24); M.compose(v, q, s); this.um.setMatrixAt(un, M); un++; } };
+    const draw = (p, amp, umb) => { const y = ground(p.x, p.z), D = Math.hypot(p.x - cam.x, p.z - cam.z); q.setFromAxisAngle(Y, p.a || 0); M.compose(v.set(p.x, y, p.z), q, s.set(p.h, p.h, p.h)); if (D > 9 && ((p.x - cam.x) * cam.fx + (p.z - cam.z) * cam.fz) < D * .3) return; this.pm.put(p.v, D > 20 * Q.detail ? 2 : D > 7 * Q.detail ? 1 : 0, M, p.ph, amp, umb ? 1 : 0, p.c); if (umb) { v.x += (-Math.cos(p.a) * .13 + Math.sin(p.a) * .24); v.z += (Math.sin(p.a) * .13 + Math.cos(p.a) * .24); M.compose(v, q, s); this.um.setMatrixAt(un, M); un++; } };
     this.P.forEach((p, k) => {
       if (!p.e || Math.hypot(p.x - pl.x, p.z - pl.z) > 95) this.spawn(p, pl.x, pl.z, this.first);
       const inRoad = dist(p.x, p.z, 0) < .12; if (!p.wait || (p.wait -= dt) <= 0) { p.wait = 0; p.t += p.d * p.sp * dt; } if (p.t < 0 || p.t > p.e.L) { const n = p.t < 0 ? p.e.a : p.e.b, o = this.N[n], ne = this.E[pick(o, this.r)]; p.e = ne; p.d = ne.a === n ? 1 : -1; p.t = p.d > 0 ? 0 : ne.L; if (this.r() < .4) p.o = (this.r() - .5) * 2; }

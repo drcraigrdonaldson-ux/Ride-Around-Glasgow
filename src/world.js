@@ -1,4 +1,4 @@
-import { near, blocks } from './cull.js';
+import { near, blocks, farShadow } from './cull.js';
 // Ground, sky, trees, street furniture and the hand-built landmarks.
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { THREE, city, base, skyImg, ground, rng, cityMat, U, GRID, X0, Z0, X1, Z1, lerp, clamp, smooth, dist, blockArea, Q } from './core.js';
@@ -69,7 +69,7 @@ export function buildGround(scene) {
  float dst=length(cameraPosition-vW);float sp=mix(.055,.004,gPud);vec3 r=vec3(0.);float ws=0.;for(int i=-3;i<=3;i++){float k=exp(-float(i*i)*.18);r+=k*textureLod(uRefl,clamp(uv+vec2((h21(gl_FragCoord.xy+float(i))-.5)*sp*.5,float(i)*sp*.5),.001,.999),mix(2.6,.3,gPud)).rgb;ws+=k;}r/=ws;
  float k=uWet*F*mix(.42,1.,gPud)*(1.-smoothstep(90.,170.,dst));outgoingLight=mix(outgoingLight,r,clamp(k,0.,.9));}`,
   });
-  const mesh = new THREE.Group(); for (const r of [0, 1]) mesh.add(blocks(sheet(r), m)); scene.add(mesh);
+  const mesh = new THREE.Group(); for (const r of [0, 1]) mesh.add(blocks(sheet(r), m, 140)); scene.add(mesh);
   // the city beyond the edge: dark ground so the fog has something to sit on
   const far = new THREE.Mesh(new THREE.RingGeometry(300, 2600, 48, 1).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x2c2f33, roughness: 1 })); far.position.y = -3; scene.add(far);
   const hg = new THREE.PlaneGeometry(1, 1, 180, 1), hp = hg.attributes.position; for (let i = 0; i <= 180; i++) { const a = i / 180 * 6.2832, n = Math.cos(a), hh = 26 + 62 * smooth(.1, 1, n) + 22 * smooth(.3, 1, -n) + 16 * Math.sin(a * 5 + 1) * Math.abs(n) + 9 * Math.sin(a * 13) * Math.abs(n) + 4 * Math.sin(a * 31); const x = Math.sin(a) * 1250, z = -Math.cos(a) * 1250; hp.setXYZ(i, x, hh, z); hp.setXYZ(i + 181, x, -30, z); }
@@ -175,7 +175,8 @@ export function buildLandmarks(scene) {
     for (const [x, z, ry] of [[-107.5, 212, Math.PI / 2], [-119, 268, Math.PI / 2], [-93, 142, Math.PI / 2]]) { let px = x, pz = z; for (let k = 0; k < 30 && dist(px, pz, 1) > .4; k++) { px += .977 * .5; pz += .215 * .5; } const f = [], g = []; for (let i = 0; i <= 6; i++) { const u = -4.5 + i * 1.5; f.push(limb([u, 4.9, 0], [u, 4.4, 1.7], .035, .03, 5), limb([u, 4.4, 1.7], [u, 5.8, .05], .018, .018, 4)); } f.push(limb([-4.6, 4.4, 1.7], [4.6, 4.4, 1.7], .06, .06, 6), limb([-4.6, 4.9, .05], [4.6, 4.9, .05], .06, .06, 6)); const p = new THREE.PlaneGeometry(9.2, 1.78).rotateX(-Math.PI / 2 + .286).translate(0, 4.66, .85); g.push(p); place(metal, f, 0x5d4a2a, px, pz, -GRID - Math.PI / 2); place(glass, g, 0xbdd6d2, px, pz, -GRID - Math.PI / 2); }
   }
   const add = (l, m, sh = true) => { if (!l.length) return; const x = new THREE.Mesh(mergeGeometries(l), m); x.castShadow = sh; x.receiveShadow = true; scene.add(x); return x; };
-  const sm = stoneMat(); sm.side = THREE.DoubleSide; add(stone, sm); add(metal, cityMat(new THREE.MeshStandardMaterial({ vertexColors: true, metalness: .55, roughness: .5 }), { key: 'bronze', color: 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.30,.24),smoothstep(.5,.75,texture2D(uN,vW.xy*.35+vW.zy*.3).r)*.55);' }));
+  const addB = (l, m) => { let g = mergeGeometries(l); if (!g.index) g.setIndex([...Array(g.attributes.position.count).keys()]); const x = blocks(g, m, 60); x.children.forEach(c => { c.castShadow = true; }); farShadow(x, 70, m === sm ? 330 : 140); scene.add(x); return x; };
+  const sm = stoneMat(); sm.side = THREE.DoubleSide; addB(stone, sm); addB(metal, cityMat(new THREE.MeshStandardMaterial({ vertexColors: true, metalness: .55, roughness: .5 }), { key: 'bronze', color: 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.30,.24),smoothstep(.5,.75,texture2D(uN,vW.xy*.35+vW.zy*.3).r)*.55);' }));
   add(paint, cityMat(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .45 }), { key: 'paint' }));
   const g = add(glass, cityMat(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .06, metalness: .2, transparent: true, opacity: .38, side: THREE.DoubleSide, depthWrite: false }), { key: 'glass', color: 'fEm=vec3(1.,.8,.5)*.35*uNight;' }), false); g.renderOrder = 2;
 }
@@ -187,7 +188,7 @@ export function buildProps(scene) {
   const std = (o, key) => cityMat(new THREE.MeshStandardMaterial({ vertexColors: true, ...o }), { key });
   const iron = std({ metalness: .5, roughness: .45 }, 'iron');
   // lamps
-  const lamps = city.lamps.map(([x, z]) => { const e = 1; const gx = dist(x + e, z, 0) - dist(x - e, z, 0), gz = dist(x, z + e, 0) - dist(x, z - e, 0); return [x, ground(x, z), z, Math.atan2(-gx, -gz)]; });
+  const lamps = city.lamps.filter(([x, z]) => dist(x, z, 1) > .4 /* mapped on the wall itself: a wall light, not a post */).map(([x, z]) => { const e = 1; const gx = dist(x + e, z, 0) - dist(x - e, z, 0), gz = dist(x, z + e, 0) - dist(x, z - e, 0); return [x, ground(x, z), z, Math.atan2(-gx, -gz)]; });
   const post = [lathe([[.2, 0], [.2, .12], [.15, .2], [.14, .9], [.09, 1.05], [.065, 1.2], [.05, 6.1], [.07, 6.15], [.03, 6.5]], 10), limb([0, 5.9, 0], [0, 6.35, .9], .035, .03, 6), limb([0, 5.4, 0], [0, 6.2, .7], .018, .018, 5), lathe([[.05, 6.36], [.1, 6.3], [.24, 6.14], [.25, 6.1]], 12).translate(0, 0, .95)];
   inst(col3(merge(post), 0x15191b), iron, lamps);
   const head = new THREE.SphereGeometry(.19, 12, 8).scale(1, .8, 1).translate(0, 6.06, .95), hm = new THREE.MeshBasicMaterial({ color: 0xffffff }); inst(head, hm, lamps, false);

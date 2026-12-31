@@ -4,16 +4,16 @@ import { THREE, cityMat, Q } from './core.js';
 import meta from '../data/vehicles.json';
 let buf, tex; export const VEH = meta;
 export async function loadVehicles() {
-  const S = Q.mobile ? 256 : 512, n = meta.layers, img = src => new Promise((a, b) => { const i = new Image(); i.onload = () => a(i); i.onerror = b; i.src = src; });
+  const S = Q.level === 'high' ? 512 : 256, n = meta.layers, img = src => new Promise((a, b) => { const i = new Image(); i.onload = () => a(i); i.onerror = b; i.src = src; });
   const [b, ...im] = await Promise.all([fetch('assets/vehicles.bin').then(r => r.arrayBuffer()), ...Array.from({ length: n }, (_, i) => img(`assets/v${i}.jpg`))]); buf = b;
   const c = document.createElement('canvas'); c.width = S; c.height = S * 2; const g = c.getContext('2d', { willReadFrequently: true }), d = new Uint8Array(S * S * 4 * n); im.forEach((m, l) => { g.drawImage(m, 0, 0, S, S * 2); const p = g.getImageData(0, 0, S, S * 2).data; for (let i = 0, o = l * S * S * 4; i < S * S; i++) { d[o + i * 4] = p[i * 4]; d[o + i * 4 + 1] = p[i * 4 + 1]; d[o + i * 4 + 2] = p[i * 4 + 2]; d[o + i * 4 + 3] = p[(i + S * S) * 4]; } });
   tex = new THREE.DataArrayTexture(d, S, S, n); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = 4; tex.needsUpdate = true;
 }
 // one kind of vehicle: full detail close by, a light version further off
 export class Fleet {
-  constructor(scene, k, n, r = 32, max = 230) { this.r = r; this.max = max; const m = Fleet.mat ||= vehicleMat(); this.m = [0, 1].map(lo => { const g = vehicleGeo(k, lo), me = new THREE.InstancedMesh(g, m, n), A = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); g.setAttribute('iC', A); me.castShadow = me.receiveShadow = true; me.frustumCulled = false; scene.add(me); return { me, A, n: 0 }; }); }
+  constructor(scene, k, n, r = 22, max = 230) { this.r = r; this.max = max; const m = Fleet.mat ||= vehicleMat(); this.m = [0, 1].map(lo => { const g = vehicleGeo(k, lo), me = new THREE.InstancedMesh(g, m, n), A = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); g.setAttribute('iC', A); me.castShadow = me.receiveShadow = true; me.frustumCulled = false; scene.add(me); return { me, A, n: 0 }; }); }
   begin() { this.m[0].n = this.m[1].n = 0; }
-  put(M, r, g, b, br, d) { if (d > this.max) return; const o = this.m[d < this.r ? 0 : 1]; o.me.setMatrixAt(o.n, M); o.A.setXYZW(o.n++, r, g, b, br); }
+  put(M, r, g, b, br, d) { if (d > this.max) return; const o = this.m[d < this.r * Q.detail ? 0 : 1]; o.me.setMatrixAt(o.n, M); o.A.setXYZW(o.n++, r, g, b, br); }
   end() { for (const o of this.m) { o.me.count = o.n; o.me.visible = o.n > 0; o.me.instanceMatrix.needsUpdate = o.A.needsUpdate = true; } }
 }
 export function vehicleGeo(k, lo) {

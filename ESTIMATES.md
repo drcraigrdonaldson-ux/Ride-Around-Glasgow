@@ -25,6 +25,10 @@ Stage covered: Queen Street, from about 73 Queen Street north to the George Squa
 - Royal Exchange Square pavilion: cream, with pink-red blinds
 - Gallery of Modern Art: darker stone, gilt lettering, mirrored pediment (plain silver tiles here, not a copy of the artwork)
 
+## Best Kebab, 58 Dundas Street
+From a photograph: signs and wording, colours, door, windows, tiles, steps, light box, LED sign, cameras. Measured: position, street slope, building height.
+Guessed: exact sizes, everything inside beyond the doorway and window (counter, spits, menu boards), the side wall, the upper windows, and the other shopfronts down Dundas Street. The photograph is undated, so the front may have changed.
+
 ## Business names
 Real, from OpenStreetMap. Some entries were last checked in 2025 or 2026 and many have no date, so a few will have closed or moved. Fronts with no business on record are left unnamed. Lettering, shopfront colours and window displays are not the real ones, except where a colour is listed above.
 

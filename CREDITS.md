@@ -11,6 +11,8 @@
 | Cars, estate, 4x4 and the taxi's body | "Generic passenger car pack" by Comrade1280, sketchfab.com/3d-models/20f9af9b8a404d5cb022ac6fe87f21f5. Changed: turned, scaled, recoloured, simplified, roof sign added | CC BY 4.0 |
 | Van | "Mercedes Benz Sprinter 2006" by Max, sketchfab.com/3d-models/f69de1315bb049c8946d57f6006acd73. Changed: maker's badges and interior removed, recoloured, simplified | CC BY 4.0 |
 | Parked bicycles | "bicycle" by CvO, sketchfab.com/3d-models/e559f6bccecf44a2b73e1da8ffce6b66. Changed: recoloured, simplified | CC BY 4.0 |
+| Best Kebab, 58 Dundas Street | Modelled and signs redrawn for this project, with the shop's permission as reported by the project owner. A customer photograph on Tripadvisor was looked at for layout and colours; it is not included or reproduced | - |
+| Lettering on the Best Kebab signs | TeX Gyre Chorus (GUST Font License) and Liberation Sans (SIL OFL 1.1), drawn into an image | as stated |
 | 3D engine | three.js | MIT |
 | Ambient occlusion | n8ao by N8Programs | CC0 1.0 |
 | Everything else: buildings, bus, your bicycle, bronzes, signs, sound | Made for this project | MIT, see LICENSE |

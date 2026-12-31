@@ -1,4 +1,4 @@
-import { near } from './cull.js';
+import { near, farShadow } from './cull.js';
 // Every building from the map: walls with a procedural facade shader, plus real cornices, slate roofs, chimneys and shop signs.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import SHOPS from '../data/shops.json';
@@ -133,7 +133,7 @@ export const stoneMat = () => cityMat(new THREE.MeshStandardMaterial({ vertexCol
 function signs(bays, tiles, used) {
   const pairs = []; SHOPS.forEach(([n, x, z], i) => { if (used.has(n + x)) return; bays.forEach((b, j) => { const dx = x - b.x, dz = z - b.z, along = Math.abs(dx * b.tx + dz * b.tz), out = dx * b.nx + dz * b.nz; if (along < 9 && out < 2.5 && out > -16) pairs.push([along + Math.abs(out + 3) * .35, i, j]); }); });
   pairs.sort((a, b) => a[0] - b[0]); const si = new Set(), bj = new Set(), S = []; for (const [, i, j] of pairs) if (!si.has(i) && !bj.has(j)) { si.add(i); bj.add(j); S.push([SHOPS[i][0], bays[j]]); }
-  const cols = 6, n = S.length, k = Q.mobile ? .5 : 1, ch = 64, H = Math.ceil(n / cols) * ch, c = document.createElement('canvas'), r = rng(5); c.width = 4096 * k; c.height = H * k; const g = c.getContext('2d'); g.scale(k, k); g.textAlign = 'center'; g.textBaseline = 'middle';
+  const cols = 6, n = S.length, k = Q.level === 'high' ? .5 : .35, ch = 64, H = Math.ceil(n / cols) * ch, c = document.createElement('canvas'), r = rng(5); c.width = 4096 * k; c.height = H * k; const g = c.getContext('2d'); g.scale(k, k); g.textAlign = 'center'; g.textBaseline = 'middle';
   const fonts = ['600 40px Georgia,serif', '700 38px "Josefin Sans",Futura,sans-serif', '700 38px "Helvetica Neue",Arial,sans-serif', '600 40px Palatino,serif'], cw = 4096 / cols;
   S.forEach(([name, b], i) => { const x = i % cols, y = Math.floor(i / cols); g.font = pick(fonts, r); const w = g.measureText(name).width, q = Math.min(1, 500 / w); g.save(); g.translate((x + .5) * cw, (y + .5) * ch + 2); g.scale(q, 1); g.fillStyle = pick(['#f7f3e6', '#ffffff', '#f0d9a0', '#f7efe0', '#e6eeee'], r); g.fillText(name, 0, 0); g.restore();
     const f = Math.min(1, (w * q + 24) / cw), W = Math.min(b.w, .5 * f * cw / ch), h2 = W * ch / (cw * f) / 2, t = b.t, o = t.SG.length / 3, u0 = (x + .5 - f / 2) / cols, u1 = (x + .5 + f / 2) / cols, v1 = 1 - y * ch / H, v0 = 1 - (y + 1) * ch / H, hx = b.tx * W / 2, hz = b.tz * W / 2;
@@ -203,13 +203,13 @@ export function buildBuildings(scene) {
   });
 
   const wm = wallMat(), rm = roofMat(), cm = stoneMat(); cm.side = THREE.DoubleSide; rm.side = THREE.DoubleSide;
-  const at = signs(bays, tiles, new Set(SHOPS.filter(q => NAMED.has(q[0]) && q[1] > -10 && q[1] < 90 && q[2] > 40 && q[2] < 225).map(q => q[0] + q[1]))); const sm = cityMat(new THREE.MeshStandardMaterial({ map: at, emissiveMap: at, emissive: 0xffffff, emissiveIntensity: .25, transparent: true, alphaTest: .25, roughness: .5, polygonOffset: true, polygonOffsetFactor: -2 }), { key: 'sign' });
+  const at = signs(bays, tiles, new Set(SHOPS.filter(q => NAMED.has(q[0]) && q[1] > -10 && q[1] < 90 && (q[2] > 40 && q[2] < 225 || q[1] > 30 && q[2] > -225 && q[2] < -150)).map(q => q[0] + q[1]))); const sm = cityMat(new THREE.MeshStandardMaterial({ map: at, emissiveMap: at, emissive: 0xffffff, emissiveIntensity: .25, transparent: true, alphaTest: .25, roughness: .5, polygonOffset: true, polygonOffsetFactor: -2 }), { key: 'sign' });
   const mk = (o, m, sh) => { const g = new THREE.BufferGeometry(); for (const k in o.a) g.setAttribute(k, new THREE.Float32BufferAttribute(o.a[k], o.n[k])); g.setIndex(o.i); if (!o.a.normal) g.computeVertexNormals(); const x = new THREE.Mesh(g, m); x.castShadow = sh; x.receiveShadow = true; x.matrixAutoUpdate = false; scene.add(x); return x; };
   for (const t of tiles.values()) {
     if (t.I.length) mk({ a: { position: t.P, normal: t.N, aF: t.F, aS: t.S, aT: t.T }, n: { position: 3, normal: 3, aF: 4, aS: 4, aT: 2 }, i: t.I }, wm, true);
-    const flat = (P, C, I, m) => { if (!I.length) return; let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g = g.toNonIndexed(); g.computeVertexNormals(); const x = new THREE.Mesh(g, m); x.castShadow = x.receiveShadow = true; scene.add(x); };
-    flat(t.R, t.RC, t.RI, rm); flat(t.C, t.CC, t.CI, cm);
-    if (t.SI.length) mk({ a: { position: t.SG, uv: t.SU }, n: { position: 3, uv: 2 }, i: t.SI }, sm, false).userData.sign = 1;
+    const flat = (P, C, I, m) => { if (!I.length) return; let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g = g.toNonIndexed(); g.computeVertexNormals(); const x = new THREE.Mesh(g, m); x.castShadow = x.receiveShadow = true; scene.add(x); return [x]; };
+    flat(t.R, t.RC, t.RI, rm); const cn = flat(t.C, t.CC, t.CI, cm); if (cn) farShadow(cn, 40, 230);
+    if (t.SI.length) farShadow([mk({ a: { position: t.SG, uv: t.SU }, n: { position: 3, uv: 2 }, i: t.SI }, sm, false)], 0, 120);
   }
   // chimneys with clay pots, dormers
   const M = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), s = new THREE.Vector3();

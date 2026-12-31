@@ -1,5 +1,6 @@
 // Words: landmark notes (all checked against widely published history), local patter (invented), objective text.
 export const PLACES = [
+  [44, -221, 11, 'Best Kebab', 'No. 58 Dundas Street, at the top of the hill by Queen Street Station. The sign says it all: sit in or take away, open all night.'],
   [145, 12, 24, 'George Square', 'Laid out in 1781 and named after King George III. The column was meant for him, but it was Sir Walter Scott who went up it in 1837.'],
   [222, 27, 17, 'City Chambers', 'Opened by Queen Victoria in 1888. Its marble staircases have stood in for the Vatican and the Kremlin on film.'],
   [29, 128, 11, 'The Duke of Wellington', 'Marochetti\'s statue dates from 1844. The traffic cone arrived in the 1980s and Glasgow has refused to let it go ever since.'],
