@@ -119,7 +119,7 @@ ${extra.head || ''}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance+=fEm+diffuseColor.rgb*lampLight(vW)*${extra.lamp || '.55'};`)
       .replace('#include <aomap_fragment>', `{float yy=vW.y-gy(vW.xz);float can=mix(mix(.72,.5,uNight),1.,smoothstep(0.,20.,yy));float bd=(texture2D(uA,mapUV(vW.xz)).g*255.-128.)/12.;can=mix(can,1.,.6*smoothstep(3.,10.,bd));
  reflectedLight.indirectDiffuse*=can*fAO;reflectedLight.indirectSpecular*=mix(can,1.,.3)*fAO;}\n${extra.ao || ''}`)
-      .replace('#include <opaque_fragment>', `${extra.out || ''}\nif(!(dot(outgoingLight,vec3(1.))<1e4))outgoingLight=vec3(0.);\n#include <opaque_fragment>`);
+      .replace('#include <opaque_fragment>', `${extra.out || ''}\n{uvec3 bt=floatBitsToUint(outgoingLight)&0x7f800000u;if(bt.x==0x7f800000u||bt.y==0x7f800000u||bt.z==0x7f800000u)outgoingLight=vec3(.05);outgoingLight=clamp(outgoingLight,0.,60.);}\n#include <opaque_fragment>`);
   };
   mat.customProgramCacheKey = () => extra.key || 'city' + (extra.dry ? 1 : 0);
   return mat;
