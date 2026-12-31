@@ -180,6 +180,7 @@ for bi, b in enumerate(buildings):
         q = p.buffer(-2.6, join_style=2)
         for s in polys(q.simplify(.2)):
             if s.area > 20 and not s.interiors: ins.append([[r2(x), r2(z)] for x, z in list(s.exterior.coords)[:-1]])
+    if any(p.distance(Point(q)) < 1.5 for q in ((8, 215.7), (5, 227.7))): b['s'] = 1  # red sandstone, from photographs (see CREDITS.md)
     e = dict(rise=b.get('rise', 2.9), n=b['n'], h=b['h'], y0=b['y0'], s=b['s'], r=rings, i=ins)
     if b['c']: e['c'] = 1
     if b['rs']: e['rs'] = b['rs']

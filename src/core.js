@@ -16,7 +16,7 @@ export const pick = (a, r) => a[Math.floor(r() * a.length)];
 
 export const Q = {                                // quality, chosen at start and adjusted while running
   mobile: matchMedia('(pointer:coarse)').matches,
-  shot: new URLSearchParams(location.search).has('shot'),
+  shot: new URLSearchParams(location.search).has('shot'), detail: 1, level: 'medium',
 };
 
 // ---- terrain: measured ground levels (Scottish Government LiDAR), 2 m grid
@@ -66,13 +66,13 @@ function noiseTex() {
 
 export const U = {                                // uniforms shared by everything
   uTX: { value: null }, uTN: { value: null }, uP: { value: null }, uA: { value: null }, uB: { value: null }, uN: { value: null },
-  uTime: { value: 0 }, uNight: { value: 0 }, uWet: { value: 0 }, uRain: { value: 0 },
+  uTime: { value: 0 }, uNight: { value: 0 }, uWet: { value: 0 }, uRain: { value: 0 }, uSnow: { value: 0 }, uWind: { value: 0 },
   uRefl: { value: null }, uReflOn: { value: 0 }, uTM: { value: new THREE.Matrix4() }, uPl: { value: new THREE.Vector4(0, 1, 0, 0) },
   uBounds: { value: new THREE.Vector4(X0, Z0, X1 - X0, Z1 - Z0) },
 };
 export const skyImg = {};
 export async function loadCore(progress = () => { }) {
-  const LN = 9, S = Q.mobile ? 512 : 1024, names = []; for (let i = 0; i < LN; i++) names.push('c' + i, 'n' + i); const skies = ['morning', 'day', 'dusk', 'rain']; let done = 0;
+  const LN = 9, S = Q.level === 'high' ? 1024 : 512, names = []; for (let i = 0; i < LN; i++) names.push('c' + i, 'n' + i); const skies = ['morning', 'day', 'dusk', 'rain']; let done = 0;
   const get = async n => { const i = await load('assets/' + n + '.jpg'); progress(++done / (names.length + skies.length)); return i; };
   const [a, b, imgs, sk] = await Promise.all([load(mapA), load(mapB), Promise.all(names.map(get)), Promise.all(skies.map(s => get('sky_' + s)))]);
   const cv = document.createElement('canvas'); cv.width = cv.height = S; const cg = cv.getContext('2d', { willReadFrequently: true });
@@ -87,7 +87,7 @@ export async function loadCore(progress = () => { }) {
 }
 
 export const GLSL = /* glsl */`
-uniform sampler2D uA,uB,uN; uniform float uTime,uNight,uWet,uRain;
+uniform sampler2D uA,uB,uN; uniform float uTime,uNight,uWet,uRain,uSnow;
 uniform highp sampler2DArray uTX,uTN; varying vec3 vW; vec2 gN=vec2(0.);float gTR=.8;
 vec3 surf(vec2 p,float L){vec4 a=texture(uTX,vec3(p.x,-p.y,L));vec4 n=texture(uTN,vec3(p.x,-p.y,L));gN=n.gb*2.-1.;gN=vec2(n.b,n.g)*2.-1.;gTR=n.r;return a.rgb*a.rgb*2.5;}
 vec2 mapUV(vec2 p){return (p-uBounds.xy)/uBounds.zw;}
@@ -115,9 +115,9 @@ ${extra.head || ''}`)
       .replace('#include <map_fragment>', `#include <map_fragment>\nfloat fAO=1.;vec3 fEm=vec3(0.);\n${extra.color || ''}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${extra.rough || (extra.dry ? '' : 'roughnessFactor=mix(roughnessFactor,roughnessFactor*.55,uWet);diffuseColor.rgb*=mix(1.,.72,uWet*step(.45,roughnessFactor));')}`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>\n${extra.metal || ''}`)
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${extra.normal || ''}`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${extra.normal || ''}\n${extra.snow === '0.' ? '' : `if(uSnow>.004){float sf=smoothstep(.45,.85,inverseTransformDirection(normal,viewMatrix).y)*(${extra.snow || '1.'});float sn=texture2D(uN,vW.xz*.11).r*.55+texture2D(uN,vW.xz*.83).g*.45;float sc=smoothstep(1.-uSnow*sf,1.25-uSnow*sf,sn+.42)*step(.02,sf);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.43,.455,.5)*(.82+.3*sn)*(.93+.14*texture2D(uN,vW.xz*3.1).b),sc);roughnessFactor=mix(roughnessFactor,.88,sc);metalnessFactor*=1.-sc;}`}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance+=fEm+diffuseColor.rgb*lampLight(vW)*${extra.lamp || '.55'};`)
-      .replace('#include <aomap_fragment>', `{float yy=vW.y-gy(vW.xz);float can=mix(.5,1.,smoothstep(0.,20.,yy));float bd=(texture2D(uA,mapUV(vW.xz)).g*255.-128.)/12.;can=mix(can,1.,.6*smoothstep(3.,10.,bd));
+      .replace('#include <aomap_fragment>', `{float yy=vW.y-gy(vW.xz);float can=mix(mix(.72,.5,uNight),1.,smoothstep(0.,20.,yy));float bd=(texture2D(uA,mapUV(vW.xz)).g*255.-128.)/12.;can=mix(can,1.,.6*smoothstep(3.,10.,bd));
  reflectedLight.indirectDiffuse*=can*fAO;reflectedLight.indirectSpecular*=mix(can,1.,.3)*fAO;}\n${extra.ao || ''}`)
       .replace('#include <opaque_fragment>', `${extra.out || ''}\nif(!(dot(outgoingLight,vec3(1.))<1e4))outgoingLight=vec3(0.);\n#include <opaque_fragment>`);
   };

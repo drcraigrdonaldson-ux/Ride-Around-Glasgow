@@ -1,8 +1,9 @@
-import { near } from './cull.js';
+import { near, farShadow } from './cull.js';
 // Every building from the map: walls with a procedural facade shader, plus real cornices, slate roofs, chimneys and shop signs.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { THREE, city, ground, rng, cityMat, pick, clamp } from './core.js';
-import { REPLACED } from './facades.js';
+import SHOPS from '../data/shops.json';
+import { THREE, city, ground, rng, cityMat, pick, clamp, Q } from './core.js';
+import { REPLACED, NAMED } from './facades.js';
 
 export const ROOM_GLSL = /* glsl */`
 float boxd(vec2 p,vec2 b){vec2 d=abs(p)-b;return max(d.x,d.y);}
@@ -110,7 +111,7 @@ float fR=.9,fM=0.,fH=0.;
     float e=shop>.5?mix(.16,1.25,uNight):lit*mix(.04,1.15,uNight); fEm=rc*warm*e*(shop>.5?lit:1.);
     c=rc*.12*(1.-uNight)+.01; fR=.045+.03*n2.r; fM=0.; fAO=1.; fH=(n1.r-.5)*.03; gGlass=1.; wallN=vec2(0.); }
   } }
- fH*=mix(.25,1.,near);gWN=wallN*near;diffuseColor.rgb=c;
+ if(shop>.5&&v<4.2){fH=0.;wallN=vec2(0.);} fH*=mix(.25,1.,near);gWN=wallN*near;diffuseColor.rgb=c;
 }`;
 
 const wallMat = () => cityMat(new THREE.MeshStandardMaterial({ color: 0xffffff }), {
@@ -127,17 +128,17 @@ export const roofMat = () => cityMat(new THREE.MeshStandardMaterial({ vertexColo
 export const stoneMat = () => cityMat(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .88 }), { key: 'stone', color: `
  {vec3 w=abs(normalize(cross(dFdx(vW),dFdy(vW))));vec2 p=w.y>.6?vW.xz:w.x>w.z?vW.zy:vW.xy;vec4 a=texture2D(uN,p*.3),b=texture2D(uN,p*.05);diffuseColor.rgb*=surf(p/2.4,2.)*(.8+.4*a.r)*(.92+.16*texture2D(uN,p*1.7).a);diffuseColor.rgb*=mix(1.,.62,smoothstep(.5,.8,b.g));if(w.y<.3){vec2 bs=vec2(.95,.42),q=p/bs;q.x+=.5*mod(floor(q.y),2.);vec2 f=(fract(q)-.5)*bs;float e=max(fwidth(p.x),fwidth(p.y)),j=(1.-smoothstep(.008,.008+e*1.5,-max(abs(f.x)-bs.x*.5,abs(f.y)-bs.y*.5)))*.012/max(.012,e);diffuseColor.rgb*=(1.-.4*j)*(.9+.2*h21(floor(q)));}}` });
 
-// ------- shop names: all invented
-const SHOPS = ['The Morning Roll', 'Gallus & Daughters', 'Clyde Built Coats', 'Wee Dram Whisky', 'Tenement Books', 'Dear Green Florist', 'Partick & Sons Tailors', 'Pure Dead Brolly', 'Molendinar Coffee', 'Heilan Knitwear', 'The Tartan Tin', 'Shoogly Peg Hats', 'Auld Reel Records', 'Doocot Bakery', 'Bonnie Specs', 'Square Slice Deli', 'Hen & Stag Barbers', 'Kelvin Cameras', 'Saltire Shoes', 'Stoater Sandwiches', 'Messages Grocer', 'Camlachie Clocks', 'Braw Bikes', 'Wally Close Tiles', 'Tunnock Lane Toys', 'Scunner Vintage', 'The Big Yin Tearoom', 'Sannies & Trainers', 'Haver Mobile', 'Lochside Linen', 'Fankle Wool Shop', 'Ginger Pop Bar', 'Drookit Outdoors', 'Oxter Handbags', 'Crossmyloof Candles', 'Jammy Piece Cafe', 'Merchant Tea Co', 'Thrawn Jeans', 'Glaikit Gifts', 'Peely Wally Suncare', 'Totie Kidswear', 'Rottenrow Rugs', 'Swally Off-Sales', 'Banter Comics', 'Skelf Woodcraft', 'Clatty Pats Soap', 'Hogmanay Party', 'Baltic Winter Wear', 'Ropework Lane Sailing', 'Tobacco Lairds Club', 'Weans World', 'The Gloaming', 'Rammy Sports', 'Beamer Beauty', 'Numpty Games', 'Puggy Arcade', 'Smirr Rainwear', 'Birl Dance Shoes', 'Blether Phones', 'Couthy Kitchen'].map(s => s.replace('Tunnock', 'Tollcross'));
-export function signAtlas() {
-  const c = document.createElement('canvas'); c.width = 2048; c.height = 2048; const g = c.getContext('2d'), r = rng(5);
-  const fonts = ['600 58px Georgia,serif', '700 54px "Josefin Sans",Futura,sans-serif', 'italic 600 58px Georgia,serif', '800 52px "Helvetica Neue",Arial,sans-serif', '600 56px Palatino,serif'];
-  g.textAlign = 'center'; g.textBaseline = 'middle';
-  SHOPS.slice(0, 60).forEach((s, i) => {
-    const x = (i % 3) * 682, y = Math.floor(i / 3) * 102; g.font = pick(fonts, r); const w = g.measureText(s).width, k = Math.min(1, 640 / w);
-    g.save(); g.translate(x + 341, y + 52); g.scale(k, 1); g.fillStyle = pick(['#f3e3b5', '#ffffff', '#e8c56a', '#f7efe0', '#dfe9ea'], r); g.fillText(s, 0, 0); g.restore();
-  });
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+// ------- shop names: real businesses at their mapped positions (OpenStreetMap), in plain lettering. No logos.
+// Bays with no business on record are left without a name.
+function signs(bays, tiles, used) {
+  const pairs = []; SHOPS.forEach(([n, x, z], i) => { if (used.has(n + x)) return; bays.forEach((b, j) => { const dx = x - b.x, dz = z - b.z, along = Math.abs(dx * b.tx + dz * b.tz), out = dx * b.nx + dz * b.nz; if (along < 9 && out < 2.5 && out > -16) pairs.push([along + Math.abs(out + 3) * .35, i, j]); }); });
+  pairs.sort((a, b) => a[0] - b[0]); const si = new Set(), bj = new Set(), S = []; for (const [, i, j] of pairs) if (!si.has(i) && !bj.has(j)) { si.add(i); bj.add(j); S.push([SHOPS[i][0], bays[j]]); }
+  const cols = 6, n = S.length, k = Q.level === 'high' ? .5 : .35, ch = 64, H = Math.ceil(n / cols) * ch, c = document.createElement('canvas'), r = rng(5); c.width = 4096 * k; c.height = H * k; const g = c.getContext('2d'); g.scale(k, k); g.textAlign = 'center'; g.textBaseline = 'middle';
+  const fonts = ['600 40px Georgia,serif', '700 38px "Josefin Sans",Futura,sans-serif', '700 38px "Helvetica Neue",Arial,sans-serif', '600 40px Palatino,serif'], cw = 4096 / cols;
+  S.forEach(([name, b], i) => { const x = i % cols, y = Math.floor(i / cols); g.font = pick(fonts, r); const w = g.measureText(name).width, q = Math.min(1, 500 / w); g.save(); g.translate((x + .5) * cw, (y + .5) * ch + 2); g.scale(q, 1); g.fillStyle = pick(['#f7f3e6', '#ffffff', '#f0d9a0', '#f7efe0', '#e6eeee'], r); g.fillText(name, 0, 0); g.restore();
+    const f = Math.min(1, (w * q + 24) / cw), W = Math.min(b.w, .5 * f * cw / ch), h2 = W * ch / (cw * f) / 2, t = b.t, o = t.SG.length / 3, u0 = (x + .5 - f / 2) / cols, u1 = (x + .5 + f / 2) / cols, v1 = 1 - y * ch / H, v0 = 1 - (y + 1) * ch / H, hx = b.tx * W / 2, hz = b.tz * W / 2;
+    t.SG.push(b.x - hx, b.y - h2, b.z - hz, b.x + hx, b.y - h2, b.z + hz, b.x + hx, b.y + h2, b.z + hz, b.x - hx, b.y + h2, b.z - hz); t.SU.push(u0, v0, u1, v0, u1, v1, u0, v1); t.SI.push(o, o + 1, o + 2, o, o + 2, o + 3); });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; signs.count = n; return t;
 }
 
 const CIVIC = new Set(['City Chambers', 'City Chambers East', 'Gallery of Modern Art', "St George's Tron Parish Church", "Merchants' House", "Hutchesons' Hall", 'The Athenaeum Building', 'Former John Street Church', 'Glasgow Royal Concert Hall', 'Royal College Building']);
@@ -149,7 +150,7 @@ export function buildBuildings(scene) {
   const TILE = 150, tiles = new Map(), frontages = [], chim = [], pots = [], dorm = [];
   const tile = (x, z) => { const k = Math.floor(x / TILE) + ',' + Math.floor(z / TILE); if (!tiles.has(k)) tiles.set(k, { P: [], F: [], S: [], T: [], N: [], I: [], R: [], C: [], RC: [], CC: [], RI: [], CI: [], SG: [], SU: [], SI: [] }); return tiles.get(k); };
   const col = new THREE.Color();
-  const plant = [];
+  const plant = [], bays = [];
   city.buildings.forEach((b, bi) => {
     if (SKIP.has(b.n)) return;
     const o = b.r[0][0], X = cx(o), Z = cz(o), t = tile(X, Z), r = rng(bi * 977 + 13), seed = r();
@@ -173,12 +174,7 @@ export function buildBuildings(scene) {
       if (front && L > 3) frontages.push({ x: (a[0] + d[0]) / 2, z: (a[1] + d[1]) / 2, nx, nz, L, y: gm, front, b, tx: -tx, tz: -tz, ax: d[0], az: d[1] });
       if (front === 1 && L > 4 && H > 6) { // name boards
         const nu = Math.max(1, Math.floor(L / 6.5 + .5)), uw = L / nu;
-        for (let k = 0; k < nu; k++) {
-          const u = (k + .5) * uw, w = Math.min(uw - 1, 5.2), px = d[0] - tx * u + nx * .07, pz = d[1] - tz * u + nz * .07, id = Math.floor(r() * 60), hh = w * .15 * .5, q = t.SG.length / 3;
-          const u0 = (id % 3) * 682 / 2048, v1 = 1 - Math.floor(id / 3) * 102 / 2048; const hx = -tx * w / 2, hz = -tz * w / 2, y = gm + 3.78, h2 = Math.min(.36, hh);
-          t.SG.push(px - hx, y - h2, pz - hz, px + hx, y - h2, pz + hz, px + hx, y + h2, pz + hz, px - hx, y + h2, pz - hz);
-          t.SU.push(u0, v1 - 102 / 2048, u0 + 682 / 2048, v1 - 102 / 2048, u0 + 682 / 2048, v1, u0, v1); t.SI.push(q, q + 1, q + 2, q, q + 2, q + 3);
-        }
+        for (let k = 0; k < nu; k++) { const u = (k + .5) * uw; bays.push({ x: d[0] - tx * u + nx * .07, z: d[1] - tz * u + nz * .07, y: gm + 3.78, w: Math.min(uw - .6, 5.4), tx: -tx, tz: -tz, nx, nz, t }); }
       }
       // cornice and parapet as real geometry, so rooflines catch light and cast shadow
       if (stone && L > 1.2 && nb < b.h - 2 && b.h > 9) {
@@ -207,13 +203,13 @@ export function buildBuildings(scene) {
   });
 
   const wm = wallMat(), rm = roofMat(), cm = stoneMat(); cm.side = THREE.DoubleSide; rm.side = THREE.DoubleSide;
-  const at = signAtlas(); const sm = cityMat(new THREE.MeshStandardMaterial({ map: at, emissiveMap: at, emissive: 0xffffff, emissiveIntensity: .25, transparent: true, alphaTest: .25, roughness: .5, polygonOffset: true, polygonOffsetFactor: -2 }), { key: 'sign' });
+  const at = signs(bays, tiles, new Set(SHOPS.filter(q => NAMED.has(q[0]) && q[1] > -10 && q[1] < 90 && (q[2] > 40 && q[2] < 225 || q[1] > 30 && q[2] > -225 && q[2] < -150)).map(q => q[0] + q[1]))); const sm = cityMat(new THREE.MeshStandardMaterial({ map: at, emissiveMap: at, emissive: 0xffffff, emissiveIntensity: .25, transparent: true, alphaTest: .25, roughness: .5, polygonOffset: true, polygonOffsetFactor: -2 }), { key: 'sign' });
   const mk = (o, m, sh) => { const g = new THREE.BufferGeometry(); for (const k in o.a) g.setAttribute(k, new THREE.Float32BufferAttribute(o.a[k], o.n[k])); g.setIndex(o.i); if (!o.a.normal) g.computeVertexNormals(); const x = new THREE.Mesh(g, m); x.castShadow = sh; x.receiveShadow = true; x.matrixAutoUpdate = false; scene.add(x); return x; };
   for (const t of tiles.values()) {
     if (t.I.length) mk({ a: { position: t.P, normal: t.N, aF: t.F, aS: t.S, aT: t.T }, n: { position: 3, normal: 3, aF: 4, aS: 4, aT: 2 }, i: t.I }, wm, true);
-    const flat = (P, C, I, m) => { if (!I.length) return; let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g = g.toNonIndexed(); g.computeVertexNormals(); const x = new THREE.Mesh(g, m); x.castShadow = x.receiveShadow = true; scene.add(x); };
-    flat(t.R, t.RC, t.RI, rm); flat(t.C, t.CC, t.CI, cm);
-    if (t.SI.length) mk({ a: { position: t.SG, uv: t.SU }, n: { position: 3, uv: 2 }, i: t.SI }, sm, false).userData.sign = 1;
+    const flat = (P, C, I, m) => { if (!I.length) return; let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g = g.toNonIndexed(); g.computeVertexNormals(); const x = new THREE.Mesh(g, m); x.castShadow = x.receiveShadow = true; scene.add(x); return [x]; };
+    flat(t.R, t.RC, t.RI, rm); const cn = flat(t.C, t.CC, t.CI, cm); if (cn) farShadow(cn, 40, 230);
+    if (t.SI.length) farShadow([mk({ a: { position: t.SG, uv: t.SU }, n: { position: 3, uv: 2 }, i: t.SI }, sm, false)], 0, 120);
   }
   // chimneys with clay pots, dormers
   const M = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), s = new THREE.Vector3();

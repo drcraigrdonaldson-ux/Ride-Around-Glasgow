@@ -22,6 +22,10 @@ Please include:
 - Your device and browser, such as "Pixel 8, Chrome"
 - A screenshot, if you can
 
+## Building a street
+
+This is the most useful thing you can do. [docs/ADD-A-STREET.md](docs/ADD-A-STREET.md) explains the method step by step, and an AI coding assistant can follow it too. Claim your street with an issue first.
+
 ## Changing the code
 
 1. Comment on the issue you'd like to take, so two people don't do the same job. For a big change, open an issue first so we can agree the approach.
@@ -39,7 +43,7 @@ Only add work that you made yourself, or that has a licence allowing reuse. Say 
 
 Please don't add:
 
-- Real shop names, brands, football badges or company logos
+- Company logos, brand artwork or football badges. Real business names in plain lettering are fine. Copy a real shop sign only if the shop has agreed
 - The council crest, or People Make Glasgow branding
 - Images or 3D data copied from Google Maps, Street View or Google Earth
 - Music or recordings you don't have the rights to
