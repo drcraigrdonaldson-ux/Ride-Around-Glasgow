@@ -29,6 +29,11 @@ Stage covered: Queen Street, from about 73 Queen Street north to the George Squa
 From a photograph: signs and wording, colours, door, windows, tiles, steps, light box, LED sign, cameras. Measured: position, street slope, building height.
 Guessed: exact sizes, everything inside beyond the doorway and window (counter, spits, menu boards), the side wall, the upper windows, and the other shopfronts down Dundas Street. The photograph is undated, so the front may have changed.
 
+## Around Best Kebab (Dundas Street and Bath Street)
+Mapped: Buchanan Galleries' outline and height, the passage where Bath Street runs beneath it, the railings and parapet walls of the bridge over the station tracks. The bridge deck level is a straight line between its two measured ends, because the laser scan leaves bridges out.
+Shop order follows street numbers: 58 Best Kebab, 56 Mosob (and The Attick), 54 G1 dental, 50 Comforter In The City, 44 Red Sea Bites, 40 Caledonian Barbers, 34 LOVEmusic. Numbers 46 and 38 are left unnamed.
+Guessed: the width of each shop and how its front looks; which door is The Attick's; the Galleries' brick, stone, glass-block and grille pattern (materials from a contractor's description and the background of one photograph); railing pattern and wall heights. You can't ride through the passage yet.
+
 ## Business names
 Real, from OpenStreetMap. Some entries were last checked in 2025 or 2026 and many have no date, so a few will have closed or moved. Fronts with no business on record are left unnamed. Lettering, shopfront colours and window displays are not the real ones, except where a colour is listed above.
 

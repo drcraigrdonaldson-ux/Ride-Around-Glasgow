@@ -26,6 +26,8 @@ None of these pictures is included in the game; colours, materials and layouts w
 - "Pop up fancy dress shop" (geograph 4968568), Richard Webb, 2015, CC BY-SA 2.0
 - "Glasgow Gallery of Modern Art 2", Gary Barber, 2004, CC BY-SA 2.0
 
+Street numbers on Dundas Street were checked against towncentre.app and checkmypostcode.uk; Buchanan Galleries' cladding against barbourproductsearch.info.
+
 Used while researching but not included in the game: University of Glasgow Urban Big Data Centre 3D building models (CC BY 4.0, doi.org/10.5281/zenodo.13935339).
 
 No Google Maps, Street View or Google Earth material was used. Business names and positions come from OpenStreetMap (ODbL, `data/shops.json`) and are set in plain lettering. No logos or brand artwork are used, and no business shown is connected with or endorses this project.
