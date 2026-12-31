@@ -5,6 +5,16 @@
 <title>Ride Around Glasgow</title>
 <meta name="claude:search" content="A free 3D exploration game in the browser: ride an orange hire bike around Glasgow city centre, from George Square to Buchanan Street, in rain, dusk or daylight. Real street map, sandstone buildings, wet reflections, chatty locals and hidden golden cones. Similar to a bike-around-the-city sandbox.">
 <meta name="description" content="Ride a bike around Glasgow city centre, free in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ride Around Glasgow">
+<meta property="og:description" content="A free 3D bike ride around Glasgow, in your browser. Early version: come and help build it.">
+<meta property="og:url" content="https://drcraigrdonaldson-ux.github.io/Ride-Around-Glasgow/">
+<meta property="og:image" content="https://drcraigrdonaldson-ux.github.io/Ride-Around-Glasgow/docs/screenshot.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="A cyclist on a wet Queen Street at dusk, riding towards the Duke of Wellington statue">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f0701e' d='M14 3h4l7 21H7z'/%3E%3Cpath fill='%23f6f1e6' d='M11 12h10l2 6H9z'/%3E%3Cpath fill='%23f0701e' d='M3 24h26v5H3z'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&display=swap">
 <style>
@@ -34,14 +44,14 @@ button:hover{background:#2a3038}button:focus-visible{outline:3px solid var(--o);
 #place{position:fixed;right:16px;bottom:18px;width:min(360px,calc(100vw - 32px));background:#9c4326;padding:16px 18px 13px;border-radius:4px;transform:translateY(20px);transition:.4s;pointer-events:none!important}.ride #place{opacity:0}.ride #place.on{opacity:1;transform:none}#place h2{margin:0 0 4px;font-size:22px;line-height:1.05}#place p{margin:0;font-size:16px}
 #stick{position:fixed;display:none;width:120px;height:120px;margin:-60px;border-radius:50%;border:2px solid #fff8;background:#0003;pointer-events:none}#nub{position:absolute;inset:34px;border-radius:50%;background:#fffc}
 #bbrake{display:none}.touch.ride #bbrake{display:block;position:fixed;right:18px;bottom:26px;width:78px;height:78px;border-radius:50%;padding:4px 0 0}
-.touch #btns{bottom:auto;top:92px;flex-direction:column;align-items:flex-start}.touch #place{bottom:auto;top:calc(clamp(104px,19vw,168px) + 32px);width:min(300px,62vw);padding:12px 14px 9px}.touch #place p{font-size:14px}.touch #cap{bottom:128px;font-size:17px}.touch #panel{bottom:auto;top:92px;z-index:4;left:116px;max-width:calc(100vw - 132px)}
+.touch #btns{bottom:auto;top:132px;flex-direction:column;align-items:flex-start}.touch #place{bottom:auto;top:calc(clamp(104px,19vw,168px) + 32px);width:min(300px,62vw);padding:12px 14px 9px}.touch #place p{font-size:14px}.touch #cap{bottom:128px;font-size:17px}.touch #panel{bottom:auto;top:132px;z-index:4;left:116px;max-width:calc(100vw - 132px)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <canvas id="c" tabindex="0" aria-label="3D view of Glasgow city centre"></canvas>
 <div id="title"><h1>Ride Around Glasgow</h1><p>George Square to Buchanan Street, by bike, in whatever weather you fancy. Find 40 golden cones.</p><button id="go">Get on your bike</button>
-<small>Unofficial fan project, not affiliated with Glasgow City Council or Glasgow Life. Shop names are invented. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</small></div>
+<small>Unofficial fan project, not affiliated with Glasgow City Council or Glasgow Life. Shop names are invented. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.<br>Early version. <a href="https://github.com/drcraigrdonaldson-ux/Ride-Around-Glasgow#help-build-it" target="_blank" rel="noopener">Help build this game</a>, no coding needed.</small></div>
 <div id="tl" class="hud"><div id="street"></div><p><b id="kmh">0</b> mph</p><p>Golden cones <b id="cones"></b></p></div>
 <canvas id="map" class="hud" width="300" height="300" role="button" aria-label="Open the map"></canvas>
 <div id="btns" class="hud"><button id="bmenu">Weather</button><button id="bbell">Bell</button><button id="bview">Camera</button><button id="bdrone">Drone</button></div>

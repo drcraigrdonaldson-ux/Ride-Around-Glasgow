@@ -11,7 +11,7 @@ Thanks for helping. You don't need to be a programmer, or to have used GitHub be
 - **Share your own photos** of buildings, for reference
 - **Record sounds**, such as rain, traffic or a busy street
 
-To do any of these, [open an issue](https://github.com/drcraigrdonaldson-ux/Ride-Around-Glasgow/issues/new). You'll need a free GitHub account.
+To do any of these, [open an issue](https://github.com/drcraigrdonaldson-ux/Ride-Around-Glasgow/issues/new/choose). You'll need a free GitHub account.
 
 ## Reporting a problem
 

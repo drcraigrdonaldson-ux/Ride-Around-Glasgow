@@ -2,6 +2,8 @@
 
 A free 3D game about cycling around Glasgow. It runs in your web browser, with nothing to install.
 
+![A cyclist on a wet Queen Street at dusk, riding towards the Duke of Wellington statue](docs/screenshot.jpg)
+
 **Play it here:** https://drcraigrdonaldson-ux.github.io/Ride-Around-Glasgow/
 
 It's an early version and works best on a laptop or desktop computer.
@@ -39,7 +41,7 @@ You don't need to code. Local knowledge, patter, sounds, art, your own photos an
 
 - Read [CONTRIBUTING.md](CONTRIBUTING.md) to get started
 - Pick something from the [open issues](https://github.com/drcraigrdonaldson-ux/Ride-Around-Glasgow/issues)
-- Spotted something wrong about a street you know? [Tell us](https://github.com/drcraigrdonaldson-ux/Ride-Around-Glasgow/issues/new)
+- Spotted something wrong about a street you know? [Tell us](https://github.com/drcraigrdonaldson-ux/Ride-Around-Glasgow/issues/new/choose)
 
 ## Run it on your computer
 

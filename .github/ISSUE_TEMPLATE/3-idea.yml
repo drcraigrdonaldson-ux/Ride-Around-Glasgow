@@ -1,0 +1,10 @@
+name: I have an idea
+description: Suggest patter, a hidden find, a place or a feature.
+title: "Idea: "
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What's your idea?
+    validations:
+      required: true
