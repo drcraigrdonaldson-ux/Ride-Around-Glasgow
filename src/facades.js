@@ -164,7 +164,30 @@ export function buildStretch(scene) {
     };
     K.at(q(0), q(6.2), ground(...[q(0)[0] - .6, q(0)[1] - .1])); cornerUpper(K.L, 4.1, top - K.y);
     for (const [u0, u1, name, c, o] of [[6.2, 16.6, 'Mosob Bar & Restaurant', BLK, { stall: .7, door: .12 }], [16.6, 22, '', GREY.map(x => x * .5), {}], [22, 27.4, 'The Attick', CLARET, { door: .2 }], [27.4, 33, 'G1 dental', NAVY, {}], [33, 39, '', BLK, {}], [39, 45, '', GREEN, {}], [45, 51, '', BLK, {}], [51, 57, '', NAVY, {}], [57, 63.6, '', BLK, {}], [63.6, 69.9, 'LOVEmusic', CLARET, { door: .5 }]]) { K.at(q(u0), q(u1), g0((u0 + u1) / 2) + .1); const L = K.L, G = 4.1; K.box('stone', 0, .32, -2, G - .1, -.4, .05, col, 2); K.box('stone', L - .32, L, -2, G - .1, -.4, .05, col, 2); K.shop(.32, L - .32, 0, G - .2, nid(), name, c, o); K.cornice(0, L, G - .25, .5, col, 0); K.box('stone', 0, L, -3, .02, -.6, .02, [.1, .1, .1], 4); up(L, G, top - K.y); }
-    K.at([60.98, -221.48], a, ground(...a)); K.box('paint', 0, K.L, .79, 4, -.3, 0, [.62, .605, .57]); K.box('paint', 0, K.L, -3, .79, -.3, .03, [.016, .016, .018]); K.box('paint', 0, K.L, 3.84, 4.1, -.1, .34, [.02, .02, .022]); up(K.L, 4.1, top - K.y); }
+    // Queen Street return elevation of the Best Kebab corner block. Keep the
+    // ground-floor side mostly plain, but give the long side wall the stone
+    // courses, corner quoins and rainwater pipe that break up the flat slab.
+    K.at([60.98, -221.48], a, ground(...a));
+    K.box('paint', 0, K.L, .79, 4, -.3, 0, [.62, .605, .57]);
+    K.box('paint', 0, K.L, -3, .79, -.3, .03, [.016, .016, .018]);
+    K.box('paint', 0, K.L, 3.84, 4.1, -.1, .34, [.02, .02, .022]);
+    // Heavy corner piers at both ends, with a subtle plinth and string course.
+    for (const u of [.18, K.L - .18]) {
+      K.box('stone', u - .18, u + .18, .82, 4.08, -.36, -.22, [.47, .435, .37], 2);
+      K.box('stone', u - .24, u + .24, .82, 1.02, -.39, -.18, [.39, .36, .31], 2);
+    }
+    for (let v = 1.55; v < 3.7; v += .72) {
+      K.box('stone', .35, K.L - .35, v, v + .035, -.325, -.27, [.51, .47, .405], 2);
+    }
+    // A slim rainwater downpipe, offset from the corner so it reads in motion.
+    K.box('metal', .53, .59, .95, 4.02, -.43, -.37, [.105, .11, .105], 2);
+    for (const v of [1.15, 2.35, 3.55]) {
+      K.box('metal', .49, .63, v, v + .045, -.46, -.34, [.16, .16, .15], 2);
+    }
+    // Return cornice joins visually to the Dundas Street roofline.
+    K.box('stone', 0, K.L, 3.98, 4.12, -.38, .08, [.42, .39, .34], 2);
+    up(K.L, 4.1, top - K.y);
+  }
 
   { // --- 110 Queen Street: eight storeys of dark curved curtain wall, following the mapped outline
     const pts = CURVE.slice(); let acc = 0; for (let k = 0; k < pts.length - 1; k++) { const a = pts[k + 1], b = pts[k]; /* outline runs right to left */ rep(a, b); K.at(a, b, ground((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) + .1); K.y = CURVE.y; const L = K.L, n = Math.max(1, Math.round(L / 1.5)), F = 4.05, G = 5.2; for (let f = 0; f < 8; f++) { const v = f ? G + (f - 1) * F : 0, h = f ? F : G; for (let i = 0; i < n; i++) { const u = (i + .5) * L / n, hw = L / n / 2; const rm = f ? 7.5 : 9, cell = Math.floor((acc + u) / rm); K.pane(u, v + (h - .75) / 2, hw, (h - .75) / 2, 0, f ? 700 + f * 40 + cell + .37 : 900 + cell, f ? 0 : 1, f ? 6 : 8, acc + u - (cell + .5) * rm, rm / 2 + hw); K.box('metal', u - hw - .03, u - hw + .03, v, v + h, -.05, .13, [.035, .037, .04]); } K.box('metal', 0, L, v + h - .78, v + h - .02, -.06, .05, [.03, .032, .036]); K.box('metal', 0, L, v + h - .8, v + h - .72, 0, .2, [.12, .125, .13]); } K.box('metal', 0, L, G + 7 * F, G + 7 * F + 1.1, -.3, .1, [.05, .052, .056]); K.box('stone', 0, L, -3, .05, -.4, .05, [.1, .1, .11], 4); acc += L; } }
