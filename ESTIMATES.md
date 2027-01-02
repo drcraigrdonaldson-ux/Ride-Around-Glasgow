@@ -30,9 +30,11 @@ From a photograph: signs and wording, colours, door, windows, tiles, steps, ligh
 Guessed: exact sizes, everything inside beyond the doorway and window (counter, spits, menu boards), the side wall, the upper windows, and the other shopfronts down Dundas Street. The photograph is undated, so the front may have changed.
 
 ## Around Best Kebab (Dundas Street and Bath Street)
-Mapped: Buchanan Galleries' outline and height, the passage where Bath Street runs beneath it, the railings and parapet walls of the bridge over the station tracks. The bridge deck level is a straight line between its two measured ends, because the laser scan leaves bridges out.
-Shop order follows street numbers: 58 Best Kebab, 56 Mosob (and The Attick), 54 G1 dental, 50 Comforter In The City, 44 Red Sea Bites, 40 Caledonian Barbers, 34 LOVEmusic. Numbers 46 and 38 are left unnamed.
-Guessed: the windows, stonework and chimneys above Best Kebab and along the row, and the shape of the roof at the corner; the width of each shop and how its front looks; which door is The Attick's; the Galleries' brick, stone, glass-block and grille pattern (materials from a contractor's description and the background of one photograph); railing pattern and wall heights. You can't ride through the passage yet.
+Mapped: building outlines, the passage where Bath Street runs beneath Buchanan Galleries, the bridge parapets. The bridge deck is a straight line between its two measured ends, because the laser scan leaves bridges out.
+From openly licensed photographs (listed in CREDITS.md): four stepped two-storey blocks with ribbed metal roof edges, buff stone and hooded sash windows; seven upper windows on the top block; the second yellow sign and boarded windows on the Bath Street side (2013); G1 dental's grey metal front and shutters (2013); the barber's pole (2017); the Galleries' brick, stone corners, eaves and glass bridge (2010-2023); the navy and white bridge parapets (2014, 2023).
+Shop order follows street numbers: 58 Best Kebab, 56 The Attick and Mosob, 54 G1 dental, 50 Comforter In The City, 44 Red Sea Bites, 40 Caledonian Barbers, 34 LOVEmusic. Some numbers are left unnamed.
+Guessed: exact sizes, the width of each shop, and today's shopfront colours, because the closest photographs are from 2010 to 2017. Mosob's front is coloured to match the red front seen there in 2013. Comforter In The City, Red Sea Bites and LOVEmusic fronts are not taken from a photograph.
+Known to be wrong: in reality Dundas Street stops at a flight of 11 steps near the station, and the game lets you ride straight through. You can't ride through the passage yet.
 
 ## Queen Street Station and West George Street
 Mapped: the station's outline, entrance position, glass front line, roof overhangs; the outline and height of the hotel opposite; asphalt footways.
