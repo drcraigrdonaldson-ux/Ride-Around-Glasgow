@@ -30,6 +30,14 @@ Street numbers on Dundas Street were checked against towncentre.app and checkmyp
 
 Street photographs looked at while modelling Queen Street Station and West George Street, none included in the game: Panoramax (panoramax.openstreetmap.fr), CC BY-SA 4.0, contributors Robot8A (2024) and smsm1 (2025).
 
+Photographs looked at while modelling Best Kebab's corner, Dundas Street, Buchanan Galleries and the Bath Street bridge, none included in the game. All from Wikimedia Commons (first published on Geograph Britain and Ireland), CC BY-SA 2.0; the number is the Geograph image number:
+
+- Thomas Nugent: 1740773 Dundas Street (2010), 2246914 Dundas Street (2011), 3674902 G1 dental (2013), 3646876 Bath Street (2013), 4086401 Cathedral Street railway bridge (2014)
+- Richard Webb: 5571830 Dundas Street (2017)
+- habiloid: 6934997 Dundas Street, Glasgow (2021)
+- Stephen Armstrong: 7491481 Buchanan Galleries Car Park (2023)
+- Richard Sutcliffe: 7764484 Dundas Street (2024)
+
 Used while researching but not included in the game: University of Glasgow Urban Big Data Centre 3D building models (CC BY 4.0, doi.org/10.5281/zenodo.13935339).
 
 No Google Maps, Street View or Google Earth material was used. Business names and positions come from OpenStreetMap (ODbL, `data/shops.json`) and are set in plain lettering. No logos or brand artwork are used, and no business shown is connected with or endorses this project.
