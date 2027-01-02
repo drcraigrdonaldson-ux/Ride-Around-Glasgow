@@ -155,6 +155,20 @@ export function buildStretch(scene) {
       for (let f = 0; f < nf; f++) for (const u of [1.25, 4.55]) hs.push({ u, v: G + f * fh + fh * .52, hw: .58, hh: Math.min(1.05, fh * .31), f });
       K.wall(0, L, G - .12, E, hs, col, 2, -.04);
       hs.forEach(h => K.window(h, { col, layer: 2, id: nid(), bars: [2, 2], hood: h.f ? 0 : 1, d: .2, w: -.04 }));
+      // Subtle ashlar detailing makes the narrow corner frontage read as one
+      // masonry elevation rather than a flat panel behind the shop sign.
+      for (const u of [.16, L - .16]) {
+        K.box('stone', u - .16, u + .16, G - .08, E + .02, -.18, -.035, [.43, .40, .345], 2);
+        K.box('stone', u - .22, u + .22, G - .08, G + .18, -.22, -.015, [.39, .36, .31], 2);
+      }
+      // Floor-level string courses and restrained window-bay divisions.
+      for (let f = 1; f < nf; f++) {
+        const v = G + f * fh;
+        K.box('stone', .28, L - .28, v - .045, v + .035, -.12, -.015, [.52, .48, .415], 2);
+      }
+      for (const u of [3.1]) {
+        K.box('stone', u - .045, u + .045, G, E, -.11, -.025, [.46, .425, .365], 2);
+      }
       // Dark framed display/poster panels between and to the right of the windows.
       for (const [u, v, w, h, tone] of [[2.85, G + .62, .78, 1.62, [.16, .20, .19]], [5.65, G + .72, .42, 1.5, [.20, .13, .10]]]) {
         K.box('paint', u - w / 2 - .055, u + w / 2 + .055, v - .055, v + h + .055, .015, .10, [.25, .22, .18], 2);
@@ -162,7 +176,12 @@ export function buildStretch(scene) {
         K.box('paint', u - w / 2 + .07, u + w / 2 - .07, v + .16, v + h - .16, .132, .145, [.48, .37, .25], 2);
       }
       K.entab(0, L, E, .72, col, .8);
-      K.roof(0, L, E + .72, 8, 2.2, undefined, []);
+      // A modest parapet and two chimney stacks give the corner roof a recognisable
+      // Glasgow tenement silhouette without adding invented dormer windows.
+      K.box('stone', 0, L, E + .62, E + .78, -.45, .12, [.43, .40, .35], 2);
+      K.roof(0, L, E + .78, 8, 2.2, undefined, []);
+      K.chimney(.42, E + 2.0, -2.4, 2, [.39, .36, .32]);
+      K.chimney(L - .42, E + 2.0, -2.4, 2, [.39, .36, .32]);
     };
     K.at(q(0), q(6.2), ground(...[q(0)[0] - .6, q(0)[1] - .1])); cornerUpper(K.L, 4.1, top - K.y);
     for (const [u0, u1, name, c, o] of [[6.2, 16.6, 'Mosob Bar & Restaurant', BLK, { stall: .7, door: .12 }], [16.6, 22, '', GREY.map(x => x * .5), {}], [22, 27.4, 'The Attick', CLARET, { door: .2 }], [27.4, 33, 'G1 dental', NAVY, {}], [33, 39, '', BLK, {}], [39, 45, '', GREEN, {}], [45, 51, '', BLK, {}], [51, 57, '', NAVY, {}], [57, 63.6, '', BLK, {}], [63.6, 69.9, 'LOVEmusic', CLARET, { door: .5 }]]) { K.at(q(u0), q(u1), g0((u0 + u1) / 2) + .1); const L = K.L, G = 4.1; K.box('stone', 0, .32, -2, G - .1, -.4, .05, col, 2); K.box('stone', L - .32, L, -2, G - .1, -.4, .05, col, 2); K.shop(.32, L - .32, 0, G - .2, nid(), name, c, o); K.cornice(0, L, G - .25, .5, col, 0); K.box('stone', 0, L, -3, .02, -.6, .02, [.1, .1, .1], 4); up(L, G, top - K.y, false); }
