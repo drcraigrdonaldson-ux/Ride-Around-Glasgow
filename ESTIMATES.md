@@ -34,6 +34,11 @@ Mapped: Buchanan Galleries' outline and height, the passage where Bath Street ru
 Shop order follows street numbers: 58 Best Kebab, 56 Mosob (and The Attick), 54 G1 dental, 50 Comforter In The City, 44 Red Sea Bites, 40 Caledonian Barbers, 34 LOVEmusic. Numbers 46 and 38 are left unnamed.
 Guessed: the width of each shop and how its front looks; which door is The Attick's; the Galleries' brick, stone, glass-block and grille pattern (materials from a contractor's description and the background of one photograph); railing pattern and wall heights. You can't ride through the passage yet.
 
+## Queen Street Station and West George Street
+Mapped: the station's outline, entrance position, glass front line, roof overhangs; the outline and height of the hotel opposite; asphalt footways.
+From openly licensed street photographs (2024-2025): the leaning glass wall, gold canopy, dark glazed entrance and its lettering, pale stone block on a black base, steel bollards; the hotel's bare concrete frame, grey hoarding and boarded bays; dark tarmac footways.
+Guessed: heights (15 m glass, 18 m canopy), how far the glass leans, panel sizes, number and exact place of bollards, the size of the tarmac area, and the range between the station and George Square. The hotel was unfinished when photographed in 2024 and may look different now. You can't go inside the station.
+
 ## Business names
 Real, from OpenStreetMap. Some entries were last checked in 2025 or 2026 and many have no date, so a few will have closed or moved. Fronts with no business on record are left unnamed. Lettering, shopfront colours and window displays are not the real ones, except where a colour is listed above.
 

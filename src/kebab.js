@@ -3,6 +3,7 @@
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { THREE, cityMat, ground, U, blockArea } from './core.js';
 import { BRIDGE } from './facades.js';
+import { buildStation } from './station.js';
 import { box, col3, limb } from './world.js';
 export const BK = { a: [47.41, -223.29], T: [-.1984, .9801], N: [-.9801, -.1984], W: 6.2 };
 export const at = (u, w) => [BK.a[0] + BK.T[0] * u + BK.N[0] * w, BK.a[1] + BK.T[1] * u + BK.N[1] * w];
@@ -20,7 +21,7 @@ function buildBridge(scene) {
   if (BRIDGE.lights) { const g = BRIDGE.lights.map(p => new THREE.BoxGeometry(1.1, .06, .16).translate(...p)); add(g, cityMat(new THREE.MeshStandardMaterial({ color: 0x111111 }), { key: 'bktunnel', snow: '0.', color: 'fEm=vec3(1.5,1.42,1.2);' })); }
 }
 export function buildKebab(scene) {
-  buildBridge(scene);
+  buildBridge(scene); buildStation(scene);
   const G = new THREE.Group(), W = BK.W, spin = []; G.position.set(BK.a[0], ground(...at(0, .6)), BK.a[1]); G.rotation.y = Math.atan2(-BK.T[1], BK.T[0]); scene.add(G);
   const tex = new THREE.TextureLoader().load('assets/kebab.jpg'); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const mat = (key, o, e) => cityMat(new THREE.MeshStandardMaterial(o), { key: 'bk' + key, ...e }), add = (g, m, sh = true) => { const x = new THREE.Mesh(g, m); x.castShadow = sh; x.receiveShadow = true; G.add(x); return x; };
