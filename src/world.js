@@ -49,6 +49,9 @@ export function buildGround(scene) {
  // gum, stains
  vec2 gc=floor(w*1.7);vec2 go=fract(w*1.7)-.5-(vec2(h21(gc),h21(gc+9.))-.5)*.7;float gum=(1.-smoothstep(.02,.03+e,length(go)))*step(.72,h21(gc+4.));
  vec3 pv=mix(fl,gp,smoothstep(.3,-.3,a.b));pv*=1.-.3*gum*nr;pv*=1.-.28*smoothstep(.55,.75,n1.g);
+ // tarmac footways around the station (surface=asphalt in OpenStreetMap, dark and gum-spotted in the 2024 photographs)
+ {vec2 tq=q-vec2(38.*.9766-84.*.2151,-38.*.2151-84.*.9766);float tz=step(max(abs(tq.x)-62.,abs(tq.y)-50.),0.)*max(step(.3,a.b),step(12.,w.x));vec2 gc3=floor(w*3.1);vec2 g3=fract(w*3.1)-.5-(vec2(h21(gc3+2.),h21(gc3+6.))-.5)*.7;float gm3=(1.-smoothstep(.035,.045+e,length(g3)))*step(.45,h21(gc3+1.));
+ vec3 tp=vec3(.098,.096,.094)*(.72+.5*n1.r)*(.82+.36*n2.a)*mix(1.,.72+.56*n3.b,nr*.8);tp=mix(tp,tp*.72,step(.66,h21(floor(q/vec2(4.1,2.7))+9.))*step(.5,n1.g));tp=mix(tp,vec3(.2,.19,.175),.55*gm3*nr);pv=mix(pv,tp,tz);jt*=1.-tz;}
  // George Square: the famous red surface
  vec2 sqc=q-vec2(145.6*.9766+10.5*.2151,-145.6*.2151+10.5*.9766);float sb=max(abs(sqc.x)-72.,abs(sqc.y)-44.);vec3 rd=mix(vec3(.30,.105,.075),vec3(.36,.15,.105),n2.r)*(.75+.5*n3.b*nr+.1);
  float insq=smoothstep(.2,-.2,sb)*step(0.,ed-.2);pv=mix(pv,rd,insq);
