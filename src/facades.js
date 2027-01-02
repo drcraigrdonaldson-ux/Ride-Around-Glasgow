@@ -131,7 +131,19 @@ export function buildStretch(scene) {
 
   { // --- Dundas Street, east side: Best Kebab at the top corner (modelled in kebab.js) and its neighbours down the hill
     const a = [47.41, -223.29], T = [-.1984, .9801], q = u => [a[0] + T[0] * u, a[1] + T[1] * u], ring = [[60.98, -221.48], [48.11, -160.67], [46.97, -154.23], [33.54, -154.75], [47.41, -223.29]].map(p => ground(...p)), top = (Math.min(...ring) + Math.max(...ring)) / 2 + 10.3, col = [.47, .44, .38], g0 = u => ground(q(u)[0] - .6, q(u)[1] - .1); rep(a, [33.54, -154.75]); rep([60.98, -221.48], a);
-    const up = (L, G, E) => { const nf = Math.max(1, Math.round((E - G) / 3.7)), fh = (E - G) / nf, n = Math.max(1, Math.round(L / 2.7)), hs = []; for (let f = 0; f < nf; f++) row(n, L, u => hs.push({ u, v: G + f * fh + fh * .5, hw: .56, hh: Math.min(1.15, fh * .3), f })); K.wall(0, L, G - .15, E, hs, col, 2); hs.forEach(h => K.window(h, { col, layer: 2, id: nid(), bars: [1, 1], hood: h.f ? 0 : 1 })); K.entab(0, L, E, .8, col, .8); K.roof(0, L, E + .8, 9, 2.4, undefined, []); };
+    const up = (L, G, E) => {
+      // Neighbouring tenement bays vary in sandstone tone, window rhythm and
+      // roofline; avoid repeating one identical procedural building down the street.
+      const style = Math.floor((L * 7.3 + G * 2.1) % 3);
+      const stone = [[.47, .44, .38], [.54, .49, .41], [.49, .455, .405]][style];
+      const nf = Math.max(1, Math.round((E - G) / (style === 1 ? 3.45 : 3.8))), fh = (E - G) / nf;
+      const spacing = [2.45, 2.85, 3.15][style], n = Math.max(1, Math.round(L / spacing)), hs = [];
+      for (let f = 0; f < nf; f++) row(n, L, u => hs.push({ u, v: G + f * fh + fh * (style === 2 ? .48 : .5), hw: Math.min(style === 1 ? .64 : .56, L / n * .27), hh: Math.min(style === 0 ? 1.0 : 1.15, fh * (style === 2 ? .27 : .3)), f }));
+      K.wall(0, L, G - .15, E, hs, stone, 2);
+      hs.forEach(h => K.window(h, { col: stone, layer: 2, id: nid(), bars: style === 0 ? [2, 2] : [1, 1], hood: h.f ? 0 : style === 2 ? 2 : 1, d: style === 1 ? .24 : .2 }));
+      K.entab(0, L, E, style === 1 ? .95 : .72, stone, style === 0 ? 1 : .8);
+      K.roof(0, L, E + (style === 1 ? .95 : .72), style === 2 ? 7 : 9, style === 0 ? 2.8 : 2.2, undefined, []);
+    };
     // The upper floors directly above Best Kebab are a recognisable sandstone frontage,
     // not another randomly windowed tenement: two sash windows and framed wall panels
     // sit immediately above the shop fascia, as seen in street-level photographs.
