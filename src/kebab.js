@@ -1,11 +1,27 @@
 // Best Kebab, 58 Dundas Street. Modelled by hand with the shop's permission (as reported by the project owner);
 // the signs are redrawn from scratch, no photograph is used.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { THREE, cityMat, ground, U } from './core.js';
+import { THREE, cityMat, ground, U, blockArea } from './core.js';
+import { BRIDGE } from './facades.js';
+import { buildStation } from './station.js';
 import { box, col3, limb } from './world.js';
 export const BK = { a: [47.41, -223.29], T: [-.1984, .9801], N: [-.9801, -.1984], W: 6.2 };
 export const at = (u, w) => [BK.a[0] + BK.T[0] * u + BK.N[0] * w, BK.a[1] + BK.T[1] * u + BK.N[1] * w];
+// Bath Street crosses the station tracks on a bridge: iron railings along both pavements, a stone parapet wall behind
+function buildBridge(scene) {
+  const iron = cityMat(new THREE.MeshStandardMaterial({ color: 0x23265c, roughness: .5 }), { key: 'bkiron' }), wall = cityMat(new THREE.MeshStandardMaterial({ color: 0x8d8779, roughness: .92 }), { key: 'bkwall', color: 'diffuseColor.rgb*=.55+.7*texture2D(uN,vec2(vW.x+vW.z,vW.y)*.35).r;{vec2 q=vec2(vW.x,vW.y)/vec2(1.1,.42);q.x+=.5*mod(floor(q.y),2.);vec2 e=abs(fract(q)-.5);diffuseColor.rgb*=1.-.3*smoothstep(.475,.495,max(e.x,e.y));}' });
+  const bars = [], rails = [], kerb = [], Y = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);
+  const beam = (a, b, y0, y1, h, w) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1], y1 - y0), g = new THREE.BoxGeometry(w, h, L); g.lookAt(new THREE.Vector3(b[0] - a[0], y1 - y0, b[1] - a[1])); return g.translate((a[0] + b[0]) / 2, (y0 + y1) / 2, (a[1] + b[1]) / 2); };
+  const each = (p, step, f) => { for (let i = 1; i < p.length; i++) { const L = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]), n = Math.ceil(L / step), q = t => [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * t, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * t]; for (let k = 0; k < n; k++) f(q(k / n), q((k + 1) / n)); } };
+  const solid = (p, r) => { for (let i = 1; i < p.length; i++) { const [a, b] = [p[i - 1], p[i]], dx = b[0] - a[0], dz = b[1] - a[1]; blockArea((x, z) => { const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) - r; }, Math.min(a[0], b[0]) - 4, Math.min(a[1], b[1]) - 4, Math.max(a[0], b[0]) + 4, Math.max(a[1], b[1]) + 4); } };
+  for (const p of [[[61.2, -221.6], [59.9, -225.1], [134.5, -214.1]], [[67.4, -238.2], [66.9, -236.5], [134.3, -226.6]]]) { solid(p, .25); each(p, 2.4, (a, b) => { const ya = ground(...a), yb = ground(...b); kerb.push(beam(a, b, ya + .1, yb + .1, .34, .34)); rails.push(beam(a, b, ya + 1.28, yb + 1.28, .07, .1), beam(a, b, ya + .38, yb + .38, .05, .06), beam(a, b, ya + 1.05, yb + 1.05, .035, .05), new THREE.BoxGeometry(.13, 1.2, .13).translate(a[0], ya + .8, a[1]), new THREE.SphereGeometry(.085, 10, 8).translate(a[0], ya + 1.45, a[1])); for (let k = 1; k < 16; k++) { const t = k / 16; bars.push([a[0] + (b[0] - a[0]) * t, ya + (yb - ya) * t + .82, a[1] + (b[1] - a[1]) * t]); } }); }
+  const walls = []; for (const p of [[[61, -221.2], [127.7, -210.9]], [[67.7, -239.1], [135.1, -229.8]]]) { solid(p, .3); each(p, 3, (a, b) => { const ya = ground(...a), yb = ground(...b); walls.push(beam(a, b, ya + .75, yb + .75, 2.3, .35)); kerb.push(beam(a, b, ya + 1.96, yb + 1.96, .16, .5)); }); }
+  const add = (l, m) => { const x = new THREE.Mesh(mergeGeometries(l.map(g => g.index ? g.toNonIndexed() : g)), m); x.castShadow = x.receiveShadow = true; scene.add(x); }; add(rails, iron); add(kerb, wall); add(walls, wall);
+  const im = new THREE.InstancedMesh(new THREE.BoxGeometry(.022, .84, .022), iron, bars.length), m = new THREE.Matrix4(); bars.forEach((p, i) => im.setMatrixAt(i, m.makeTranslation(...p))); im.receiveShadow = true; scene.add(im);
+  if (BRIDGE.lights) { const g = BRIDGE.lights.map(p => new THREE.BoxGeometry(1.1, .06, .16).translate(...p)); add(g, cityMat(new THREE.MeshStandardMaterial({ color: 0x111111 }), { key: 'bktunnel', snow: '0.', color: 'fEm=vec3(1.5,1.42,1.2);' })); }
+}
 export function buildKebab(scene) {
+  buildBridge(scene); buildStation(scene);
   const G = new THREE.Group(), W = BK.W, spin = []; G.position.set(BK.a[0], ground(...at(0, .6)), BK.a[1]); G.rotation.y = Math.atan2(-BK.T[1], BK.T[0]); scene.add(G);
   const tex = new THREE.TextureLoader().load('assets/kebab.jpg'); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const mat = (key, o, e) => cityMat(new THREE.MeshStandardMaterial(o), { key: 'bk' + key, ...e }), add = (g, m, sh = true) => { const x = new THREE.Mesh(g, m); x.castShadow = sh; x.receiveShadow = true; G.add(x); return x; };

@@ -62,7 +62,7 @@ Then open the local address shown in the terminal. Refresh the page to see your 
 
 To make the finished version, run `npm run build`.
 
-Rebuilding the map data is only needed if you change the area covered. It uses the Python scripts in `tools/`: `build_map.py map.osm`, then `build_lidar.py LAZ_DIR map.osm`, then `build_map.py map.osm` again. They need numpy, scipy, shapely, pillow, laspy, pyproj, scikit-image, fast-simplification and opencv. `build_textures.py`, `build_people.py` then `build_people_lod.py`, `build_vehicles.py`, `build_shops.py` and `build_kebab_signs.py` remake the textures, people, vehicles, business names and Best Kebab's signs.
+Rebuilding the map data is only needed if you change the area covered. It uses the Python scripts in `tools/`: `build_map.py map.osm`, then `build_lidar.py LAZ_DIR map.osm`, then `fix_bridges.py`, then `build_map.py map.osm` again. They need numpy, scipy, shapely, pillow, laspy, pyproj, scikit-image, fast-simplification and opencv. `build_textures.py`, `build_people.py` then `build_people_lod.py`, `build_vehicles.py`, `build_shops.py` and `build_kebab_signs.py` remake the textures, people, vehicles, business names and Best Kebab's signs.
 
 The game is written in JavaScript with [three.js](https://threejs.org/) and bundled with [esbuild](https://esbuild.github.io/).
 

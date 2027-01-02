@@ -63,7 +63,7 @@ export class Kit {
     for (let i = 0; i < basket; i++) { const x = u0 + (i + .5) * (u1 - u0) / basket, y = f - .55, q = rng(i * 7 + 3); this.box('metal', x - .012, x + .012, y + .35, y + .9, .4, .43, [.04, .04, .04]); for (let k = 0; k < 46; k++) { const a = q() * 6.28, b = Math.acos(q() * 1.7 - .7), R = .3 * (.75 + q() * .4), v2 = q(); this.geo('paint', new THREE.IcosahedronGeometry(.045 + q() * .045, 0), x + Math.sin(b) * Math.cos(a) * R, y + Math.cos(b) * R * .85, .42 + Math.sin(b) * Math.sin(a) * R, v2 < .62 ? [.07 + q() * .06, .15 + q() * .08, .035] : v2 < .8 ? [.55, .08, .2] : v2 < .9 ? [.6, .5, .55] : [.5, .3, .04]); } }
     if (awn) { const a0 = u0 + .15, a1 = u1 - .15, vt = f - .02, vb = vt - .62, w1 = 1.35, stripes = Math.max(6, Math.round((a1 - a0) / .3)), c2 = Math.floor(id * 3) % 2 ? [.62, .58, .5] : col.map(x => x * .55 + .01), l = Math.hypot(w1, vt - vb), n = [0, w1 / l, (vt - vb) / l]; for (let i = 0; i < stripes; i++) { const x = a0 + (a1 - a0) * i / stripes, y = a0 + (a1 - a0) * (i + 1) / stripes, c = i % 2 ? c2 : col.map(q => Math.min(.5, q * 2.2 + .02)); this.quad('paint', [x, vb, w1], [y, vb, w1], [y, vt, .1], [x, vt, .1], n, c); this.quad('paint', [y, vb - .01, w1], [x, vb - .01, w1], [x, vt - .01, .1], [y, vt - .01, .1], n.map(q => -q), c.map(q => q * .6)); this.quad('paint', [x, vb - .2, w1 + .005], [y, vb - .2, w1 + .005], [y, vb, w1], [x, vb, w1], [0, 0, 1], c); } }
     if (name) this.signs.push({ p: this.P((u0 + u1) / 2, f + (fascia - .1) / 2, .112), T: this.T, w: Math.min(u1 - u0 - .5, 4.6), name }); }
-  roof(u0, u1, v, depth, rise, col = [.27, .29, .32], dormers = []) { const s = rise * .62, C = col; this.quad('stone', [u0, v, -.35], [u1, v, -.35], [u1, v + rise, -.35 - s], [u0, v + rise, -.35 - s], [0, s / Math.hypot(s, rise), rise / Math.hypot(s, rise)], C, 5); this.quad('stone', [u0, v + rise, -.35 - s], [u1, v + rise, -.35 - s], [u1, v + rise + .1, -depth], [u0, v + rise + .1, -depth], [0, 1, 0], C.map(x => x * 1.2), 4); this.quad('stone', [u0, v, -.3], [u0, v + rise, -.35 - s], [u0, v + rise, -depth], [u0, v, -depth], [-1, 0, 0], [.4, .36, .3], 2); this.quad('stone', [u1, v + rise, -.35 - s], [u1, v, -.3], [u1, v, -depth], [u1, v + rise, -depth], [1, 0, 0], [.4, .36, .3], 2); for (const u of dormers) this.dormer(u, v + .1, rise, C); }
+  roof(u0, u1, v, depth, rise, col = [.27, .29, .32], dormers = [], hip = [0, 0]) { /* hip: this end turns a corner, so it slopes away instead of ending in a wall */ const s = rise * .62, C = col, t0 = u0 + (hip[0] ? .35 + s : 0), t1 = u1 - (hip[1] ? .35 + s : 0); this.quad('stone', [u0, v, -.35], [u1, v, -.35], [t1, v + rise, -.35 - s], [t0, v + rise, -.35 - s], [0, s / Math.hypot(s, rise), rise / Math.hypot(s, rise)], C, 5); this.quad('stone', [t0, v + rise, -.35 - s], [t1, v + rise, -.35 - s], [t1, v + rise + .1, -depth], [t0, v + rise + .1, -depth], [0, 1, 0], C.map(x => x * 1.2), 4); if (!hip[0]) this.quad('stone', [u0, v, -.3], [u0, v + rise, -.35 - s], [u0, v + rise, -depth], [u0, v, -depth], [-1, 0, 0], [.4, .36, .3], 2); if (!hip[1]) this.quad('stone', [u1, v + rise, -.35 - s], [u1, v, -.3], [u1, v, -depth], [u1, v + rise, -depth], [1, 0, 0], [.4, .36, .3], 2); for (const u of dormers) this.dormer(u, v + .1, rise, C); }
   dormer(u, v, rise, C) { const z = -.75, hw = .62, h = Math.min(1.5, rise * .8); this.box('stone', u - hw - .1, u + hw + .1, v, v + h, z - 1.6, z, C, 5); this.sash({ u, v: v + h / 2, hw: hw - .04, hh: h / 2 - .1 }, -.08, u * 7.7, { w: z, frame: [.8, .78, .72] }); this.geo('stone', new THREE.CylinderGeometry(hw + .2, hw + .2, 1.75, 16, 1, false, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2).scale(1, .45, 1), u, v + h, z - .75, [.33, .35, .37], 4); }
   chimney(u, v, w, n, col) { const l = n * .42 + .3; this.box('stone', u - .45, u + .45, v - 2, v + 1.7, w - l, w, col, 0, true); this.box('stone', u - .54, u + .54, v + 1.45, v + 1.66, w - l - .09, w + .09, col.map(x => x * .9), 2, true); for (let i = 0; i < n; i++) this.geo('stone', POT, u, v + 1.7, w - .36 - i * .42, [.55, .3, .19], 2); }
 }
@@ -75,8 +75,8 @@ const POT = new THREE.CylinderGeometry(.13, .17, .8, 10).translate(0, .4, 0);
 const BLOND = [.66, .515, .325], CREAM = [.74, .665, .52], RED = [.47, .235, .16], GREY = [.52, .49, .43];
 const GREEN = [.02, .055, .045], NAVY = [.018, .028, .06], CLARET = [.10, .015, .022], BLK = [.022, .022, .024], PUTTY = [.46, .43, .37];
 // real businesses placed by hand on the detailed fronts, so the generic street signs don't repeat them
-export const NAMED = new Set(['Best Kebab', 'Mosob Bar & Restaurant', 'The Attick', 'G1 dental', 'LOVEmusic', 'Reiss', 'Oxfam Bookshop', 'Virgin Money', 'La Cheetah Club', 'Newsbox', 'Fat Buddha Store', 'Tempo Tea Bar', 'Blue Lagoon', "Drouthy's", 'Pret A Manger', 'Barburrito', 'Greggs', 'Castle Fine Art', 'Tesco Express', 'Foot Solutions', 'Food Fillas', 'Glasgow Gifts and Souvenirs', 'Scottish Building Society', 'Caffè Nero', 'Travelodge Glasgow Queen Street', 'Cancer Research UK']);
-export const REPLACED = [];           // front edges the generic wall builder must leave out: [ax,az,bx,bz]
+export const NAMED = new Set(['Best Kebab', 'Mosob Bar & Restaurant', 'The Attick', 'G1 dental', 'Comforter In The City', 'Red Sea Bites', 'Caledonian Barbers', 'LOVEmusic', 'Reiss', 'Oxfam Bookshop', 'Virgin Money', 'La Cheetah Club', 'Newsbox', 'Fat Buddha Store', 'Tempo Tea Bar', 'Blue Lagoon', "Drouthy's", 'Pret A Manger', 'Barburrito', 'Greggs', 'Castle Fine Art', 'Tesco Express', 'Foot Solutions', 'Food Fillas', 'Glasgow Gifts and Souvenirs', 'Scottish Building Society', 'Caffè Nero', 'Travelodge Glasgow Queen Street', 'Cancer Research UK']);
+export const REPLACED = [], BRIDGE = {};           // front edges the generic wall builder must leave out: [ax,az,bx,bz]
 export function buildStretch(scene) {
   const K = new Kit(), base = (a, b) => (ground(a[0], a[1]) + ground(b[0], b[1])) / 2 + .1, r = rng(12); let id = 1; const nid = () => id++ * 1.618;
   const rep = (a, b) => REPLACED.push([a[0], a[1], b[0], b[1]]); const row = (n, L, f, m = 0) => { for (let i = 0; i < n; i++) f(m + (i + .5) * (L - 2 * m) / n, i, (L - 2 * m) / n); };
@@ -146,9 +146,8 @@ export function buildStretch(scene) {
         K.roof(0, L, E + (style === 1 ? .95 : .72), style === 2 ? 7 : 9, style === 0 ? 2.8 : 2.2, undefined, []);
       }
     };
-    // The upper floors directly above Best Kebab are a recognisable sandstone frontage,
-    // not another randomly windowed tenement: two sash windows and framed wall panels
-    // sit immediately above the shop fascia, as seen in street-level photographs.
+    // The upper floor directly above Best Kebab. Two sash windows are an estimate
+    // (see ESTIMATES.md) until there is an openly licensed photograph to check against.
     const cornerUpper = (L, G, E) => {
       const nf = Math.max(1, Math.round((E - G) / 3.7)), fh = (E - G) / nf, col = [.49, .455, .39];
       const hs = [];
@@ -169,22 +168,16 @@ export function buildStretch(scene) {
       for (const u of [3.1]) {
         K.box('stone', u - .045, u + .045, G, E, -.11, -.025, [.46, .425, .365], 2);
       }
-      // Dark framed display/poster panels between and to the right of the windows.
-      for (const [u, v, w, h, tone] of [[2.85, G + .62, .78, 1.62, [.16, .20, .19]], [5.65, G + .72, .42, 1.5, [.20, .13, .10]]]) {
-        K.box('paint', u - w / 2 - .055, u + w / 2 + .055, v - .055, v + h + .055, .015, .10, [.25, .22, .18], 2);
-        K.box('paint', u - w / 2, u + w / 2, v, v + h, .10, .13, tone, 2);
-        K.box('paint', u - w / 2 + .07, u + w / 2 - .07, v + .16, v + h - .16, .132, .145, [.48, .37, .25], 2);
-      }
       K.entab(0, L, E, .72, col, .8);
       // A modest parapet and two chimney stacks give the corner roof a recognisable
       // Glasgow tenement silhouette without adding invented dormer windows.
       K.box('stone', 0, L, E + .62, E + .78, -.45, .12, [.43, .40, .35], 2);
-      K.roof(0, L, E + .78, 8, 2.2, undefined, []);
+      K.roof(0, L, E + .78, 8, 2.2, undefined, [], [1, 0]);
       K.chimney(.42, E + 2.0, -2.4, 2, [.39, .36, .32]);
       K.chimney(L - .42, E + 2.0, -2.4, 2, [.39, .36, .32]);
     };
     K.at(q(0), q(6.2), ground(...[q(0)[0] - .6, q(0)[1] - .1])); cornerUpper(K.L, 4.1, top - K.y);
-    for (const [u0, u1, name, c, o] of [[6.2, 16.6, 'Mosob Bar & Restaurant', BLK, { stall: .7, door: .12 }], [16.6, 22, '', GREY.map(x => x * .5), {}], [22, 27.4, 'The Attick', CLARET, { door: .2 }], [27.4, 33, 'G1 dental', NAVY, {}], [33, 39, '', BLK, {}], [39, 45, '', GREEN, {}], [45, 51, '', BLK, {}], [51, 57, '', NAVY, {}], [57, 63.6, '', BLK, {}], [63.6, 69.9, 'LOVEmusic', CLARET, { door: .5 }]]) { K.at(q(u0), q(u1), g0((u0 + u1) / 2) + .1); const L = K.L, G = 4.1; K.box('stone', 0, .32, -2, G - .1, -.4, .05, col, 2); K.box('stone', L - .32, L, -2, G - .1, -.4, .05, col, 2); K.shop(.32, L - .32, 0, G - .2, nid(), name, c, o); K.cornice(0, L, G - .25, .5, col, 0); K.box('stone', 0, L, -3, .02, -.6, .02, [.1, .1, .1], 4); up(L, G, top - K.y, false); }
+    for (const [u0, u1, name, c, o] of /* numbers 56, 56, 54, 50, 46, 44, 40, 38 and 34 */ [[6.2, 14.6, 'Mosob Bar & Restaurant', BLK, { stall: .7, door: .12 }], [14.6, 19.6, 'The Attick', BLK, { door: .5, stall: .9 }], [19.6, 27, 'G1 dental', NAVY, { door: .8 }], [27, 34.4, 'Comforter In The City', GREEN, { door: .2 }], [34.4, 41, '', GREY.map(x => x * .5), {}], [41, 47.5, 'Red Sea Bites', CLARET, { door: .75 }], [47.5, 54, 'Caledonian Barbers', NAVY, { door: .25 }], [54, 60.5, '', BLK, {}], [60.5, 69.9, 'LOVEmusic', CLARET, { door: .5 }]]) { K.at(q(u0), q(u1), g0((u0 + u1) / 2) + .1); const L = K.L, G = 4.1; K.box('stone', 0, .32, -2, G - .1, -.4, .05, col, 2); K.box('stone', L - .32, L, -2, G - .1, -.4, .05, col, 2); K.shop(.32, L - .32, 0, G - .2, nid(), name, c, o); K.cornice(0, L, G - .25, .5, col, 0); K.box('stone', 0, L, -3, .02, -.6, .02, [.1, .1, .1], 4); up(L, G, top - K.y, false); }
     // The upper storeys are one continuous building above the separate shop units.
     // Keep the terrain-following wall sections, but join them with one shared cornice
     // and roof instead of repeating a miniature roof over every shopfront.
@@ -192,7 +185,7 @@ export function buildStretch(scene) {
     const facadeTop = top - K.y, facadeStone = [.49, .455, .39];
     K.entab(0, K.L, facadeTop, .78, facadeStone, .85);
     K.roof(0, K.L, facadeTop + .78, 8, 2.2, undefined, []);
-    // Queen Street return elevation of the Best Kebab corner block. Keep the
+    // Bath Street return elevation of the Best Kebab corner block. Keep the
     // ground-floor side mostly plain, but give the long side wall the stone
     // courses, corner quoins and rainwater pipe that break up the flat slab.
     K.at([60.98, -221.48], a, ground(...a));
@@ -214,8 +207,33 @@ export function buildStretch(scene) {
     }
     // Return cornice joins visually to the Dundas Street roofline.
     K.box('stone', 0, K.L, 3.98, 4.12, -.38, .08, [.42, .39, .34], 2);
-    up(K.L, 4.1, top - K.y);
+    up(K.L, 4.1, top - K.y, false);
+    K.entab(0, K.L, top - K.y, .72, col, .8); K.box('stone', 0, K.L, top - K.y + .62, top - K.y + .78, -.45, .12, [.43, .40, .35], 2);
+    K.roof(0, K.L, top - K.y + .78, 7, 2.18, undefined, [], [0, 1]);
   }
+
+  { // --- West George Street, opposite the station: an unfinished hotel, bare concrete frame with a grey hoarding (as photographed in 2024)
+    const con = [.40, .375, .33], go = (a, b, n) => { rep(a, b); K.at(a, b, ground((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) + .05); const L = K.L, w = L / n; K.box('stone', 0, L, -3, 20, -1.6, -1.4, [.05, .05, .052], 4); for (let i = 0; i <= n; i++) K.box('stone', Math.max(0, i * w - .35), Math.min(L, i * w + .35), -3, 6.2, -.9, 0, con, 4); K.box('stone', 0, L, 5.6, 6.4, -1, .1, con, 4); K.box('stone', 0, L, 3.9, 4.3, -1, -.1, con, 4);
+      for (let i = 0; i < n; i++) { const u0 = i * w + .5, u1 = (i + 1) * w - .5; K.box('stone', u0, u1, .5, 3, -.9, .25, [.42, .32, .21], 4); K.quad('stone', [u0, 3, .25], [u1, 3, .25], [u1, 3.9, -.5], [u0, 3.9, -.5], [0, .6, .8], [.34, .29, .22], 4); K.pane((u0 + u1) / 2, 4.95, (u1 - u0) / 2, .6, -.6, nid()); }
+      K.box('paint', .8, L - .8, 6.6, 13.2, .1, .3, [.115, .125, .135]); K.box('stone', 0, L, 6.4, 20, -1, .02, con, 4); const hs = []; row(n * 2, L, u => hs.push(u)); for (const v of [14.9, 18]) for (const u of hs) { K.box('metal', u - w * .2, u + w * .2, v - .85, v + .85, .0, .05, [.07, .075, .08]); K.pane(u, v, w * .19, .78, .06, nid()); } K.box('stone', 0, L, 16.3, 16.6, 0, .12, con, 4); K.box('stone', 0, L, 20, 20.5, -1, .12, con, 4); };
+    go([31.13, -50.74], [1.12, -57.26], 7); go([1.12, -57.26], [-6, -23.77], 7); }
+
+  { // --- Buchanan Galleries, the back of the shopping centre facing Best Kebab: banded brick below, pale stone above,
+    // tall glass-block strips, car-park grilles, and the opening where Bath Street runs underneath (mapped as a building passage)
+    const top = Math.max(...[[18.45, -162.59], [29.16, -213.82], [45.87, -243.18], [67.5, -237.85]].map(p => ground(...p))) + 18.5, brick = [.47, .235, .145], line = [.20, .10, .075], pale = [.66, .585, .46], gran = [.22, .215, .21], gb = [.50, .56, .56], Bv = ground(47.41, -223.29) + 6.6;
+    const bay = (L, k, open) => { const E = top - K.y, B = Bv - K.y, c = L / 2, w = .75, u0 = open ? open[0] : 0; const solid = (x0, x1) => { if (x1 - x0 < .05) return; K.box('stone', x0, x1, -3, 1.1, -.4, .07, gran, 4); K.box('stone', x0, x1, 1.1, B, -.4, 0, brick, 4); for (let v = 1.9; v < B - .3; v += .9) K.box('stone', x0, x1, v, v + .1, -.05, .012, line, 4); };
+      if (open) { const H = open[2]; solid(0, open[0]); solid(open[1], L); K.box('stone', open[0], open[1], H, B, -.4, 0, brick, 4); K.box('stone', open[0] - .1, open[1] + .1, H, H + .55, -.5, .14, pale, 2); const D = -18, dk = [.075, .072, .07]; K.quad('stone', [open[0], -2, 0], [open[0], -2, D], [open[0], H, D], [open[0], H, 0], [1, 0, 0], dk, 4); K.quad('stone', [open[1], -2, D], [open[1], -2, 0], [open[1], H, 0], [open[1], H, D], [-1, 0, 0], dk, 4); K.quad('stone', [open[0], H, D], [open[1], H, D], [open[1], H, 0], [open[0], H, 0], [0, -1, 0], dk, 4); K.quad('stone', [open[0], -2, D], [open[1], -2, D], [open[1], H, D], [open[0], H, D], [0, 0, 1], [.02, .02, .022], 4); K.lights = [...(K.lights || []), ...[-3, -8, -13].flatMap(z => [.3, .7].map(t => K.P(open[0] + (open[1] - open[0]) * t, H - .06, z)))]; }
+      else { solid(0, L); if (k % 3 !== 1 && L > 5) { const gw = Math.min(1.85, L / 2 - .9), g0 = 1.7, g1 = Math.min(B - .7, 4.4); K.box('metal', c - gw, c + gw, g0, g1, -.05, .02, [.03, .032, .035]); for (let v = g0 + .1; v < g1; v += .17) K.box('metal', c - gw, c + gw, v, v + .05, .02, .07, [.13, .135, .14]); } }
+      K.box('stone', 0, L, B, B + .5, -.3, .2, pale, 2); K.box('stone', 0, L, B + .5, E, -.4, 0, pale, 2); for (let v = B + 2.3; v < E - .8; v += 1.8) K.box('stone', 0, L, v, v + .035, -.05, .006, pale.map(x => x * .55), 2);
+      if (!open && L > 4) { K.box('paint', c - w, c + w, B + 1.1, E - 1.4, -.05, .03, gb); for (let v = B + 1.1; v < E - 1.3; v += .6) K.box('paint', c - w, c + w, v - .02, v + .02, .02, .06, [.3, .32, .32]); for (const x of [-w, -w / 3, w / 3, w]) K.box('paint', c + x - .025, c + x + .025, B + 1.1, E - 1.4, .02, .07, [.3, .32, .32]); }
+      K.box('stone', 0, L, E, E + .6, -.5, .22, pale, 2); K.box('stone', -.18, .18, 0, E, -.1, .05, pale.map(x => x * .9), 2); };
+    const side = (a, b, open) => { rep(a, b); const len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = open ? 1 : Math.max(1, Math.round(len / 7)), q = t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; for (let k = 0; k < n; k++) { const m = q((k + .5) / n); K.at(q(k / n), q((k + 1) / n), ground(...m)); bay(K.L, k, open); } };
+    side([-23.69, -157.67], [16.9, -152.86]); side([16.9, -152.86], [19.02, -162.5]); side([18.45, -162.59], [29.16, -213.82]); side([29.86, -213.75], [31.86, -223.58]);
+    { const A = [31.06, -223.78], B = [45.87, -243.18], r = [37.96, -232.46], d = [-60.6, -10.74], ex = B[0] - A[0], ez = B[1] - A[1], t = ((r[0] - A[0]) * d[1] - (r[1] - A[1]) * d[0]) / (ex * d[1] - ez * d[0]), u = t * Math.hypot(ex, ez); side(A, B, [Math.max(1.2, u - 6.2), Math.min(Math.hypot(ex, ez) - 1.2, u + 6.2), 5.6]); }
+    side([45.87, -243.18], [55.2, -241.54]); side([55.03, -240.31], [67.5, -237.85]); side([67.5, -237.85], [71.87, -261.26]);
+    side([19.02, -162.5], [18.45, -162.59]); side([29.16, -213.82], [29.86, -213.75]); side([31.86, -223.58], [31.06, -223.78]); side([55.2, -241.54], [55.03, -240.31]);
+    for (const p of [[31.35, -223.75], [18.7, -162.5], [29.5, -213.8]]) { K.at([p[0] - .75, p[1]], [p[0] + .75, p[1]], ground(...p)); const B = Bv - K.y; K.box('stone', 0, 1.5, -3, 1.1, -.75, .75, gran, 4, true); K.box('stone', 0, 1.5, 1.1, B, -.72, .72, brick, 4, true); K.box('stone', 0, 1.5, B, top - K.y + .5, -.72, .72, pale, 2, true); }
+    BRIDGE.lights = K.lights; }
 
   { // --- 110 Queen Street: eight storeys of dark curved curtain wall, following the mapped outline
     const pts = CURVE.slice(); let acc = 0; for (let k = 0; k < pts.length - 1; k++) { const a = pts[k + 1], b = pts[k]; /* outline runs right to left */ rep(a, b); K.at(a, b, ground((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) + .1); K.y = CURVE.y; const L = K.L, n = Math.max(1, Math.round(L / 1.5)), F = 4.05, G = 5.2; for (let f = 0; f < 8; f++) { const v = f ? G + (f - 1) * F : 0, h = f ? F : G; for (let i = 0; i < n; i++) { const u = (i + .5) * L / n, hw = L / n / 2; const rm = f ? 7.5 : 9, cell = Math.floor((acc + u) / rm); K.pane(u, v + (h - .75) / 2, hw, (h - .75) / 2, 0, f ? 700 + f * 40 + cell + .37 : 900 + cell, f ? 0 : 1, f ? 6 : 8, acc + u - (cell + .5) * rm, rm / 2 + hw); K.box('metal', u - hw - .03, u - hw + .03, v, v + h, -.05, .13, [.035, .037, .04]); } K.box('metal', 0, L, v + h - .78, v + h - .02, -.06, .05, [.03, .032, .036]); K.box('metal', 0, L, v + h - .8, v + h - .72, 0, .2, [.12, .125, .13]); } K.box('metal', 0, L, G + 7 * F, G + 7 * F + 1.1, -.3, .1, [.05, .052, .056]); K.box('stone', 0, L, -3, .05, -.4, .05, [.1, .1, .11], 4); acc += L; } }
