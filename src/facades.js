@@ -131,8 +131,38 @@ export function buildStretch(scene) {
 
   { // --- Dundas Street, east side: Best Kebab at the top corner (modelled in kebab.js) and its neighbours down the hill
     const a = [47.41, -223.29], T = [-.1984, .9801], q = u => [a[0] + T[0] * u, a[1] + T[1] * u], ring = [[60.98, -221.48], [48.11, -160.67], [46.97, -154.23], [33.54, -154.75], [47.41, -223.29]].map(p => ground(...p)), top = (Math.min(...ring) + Math.max(...ring)) / 2 + 10.3, col = [.47, .44, .38], g0 = u => ground(q(u)[0] - .6, q(u)[1] - .1); rep(a, [33.54, -154.75]); rep([60.98, -221.48], a);
-    const up = (L, G, E) => { const nf = Math.max(1, Math.round((E - G) / 3.7)), fh = (E - G) / nf, n = Math.max(1, Math.round(L / 2.7)), hs = []; for (let f = 0; f < nf; f++) row(n, L, u => hs.push({ u, v: G + f * fh + fh * .5, hw: .56, hh: Math.min(1.15, fh * .3), f })); K.wall(0, L, G - .15, E, hs, col, 2); hs.forEach(h => K.window(h, { col, layer: 2, id: nid(), bars: [1, 1], hood: h.f ? 0 : 1 })); K.entab(0, L, E, .8, col, .8); K.roof(0, L, E + .8, 9, 2.4, undefined, []); };
-    K.at(q(0), q(6.2), ground(...[q(0)[0] - .6, q(0)[1] - .1])); up(K.L, 4.1, top - K.y);
+    const up = (L, G, E) => {
+      // Neighbouring tenement bays vary in sandstone tone, window rhythm and
+      // roofline; avoid repeating one identical procedural building down the street.
+      const style = Math.floor((L * 7.3 + G * 2.1) % 3);
+      const stone = [[.47, .44, .38], [.54, .49, .41], [.49, .455, .405]][style];
+      const nf = Math.max(1, Math.round((E - G) / (style === 1 ? 3.45 : 3.8))), fh = (E - G) / nf;
+      const spacing = [2.45, 2.85, 3.15][style], n = Math.max(1, Math.round(L / spacing)), hs = [];
+      for (let f = 0; f < nf; f++) row(n, L, u => hs.push({ u, v: G + f * fh + fh * (style === 2 ? .48 : .5), hw: Math.min(style === 1 ? .64 : .56, L / n * .27), hh: Math.min(style === 0 ? 1.0 : 1.15, fh * (style === 2 ? .27 : .3)), f }));
+      K.wall(0, L, G - .15, E, hs, stone, 2);
+      hs.forEach(h => K.window(h, { col: stone, layer: 2, id: nid(), bars: style === 0 ? [2, 2] : [1, 1], hood: h.f ? 0 : style === 2 ? 2 : 1, d: style === 1 ? .24 : .2 }));
+      K.entab(0, L, E, style === 1 ? .95 : .72, stone, style === 0 ? 1 : .8);
+      K.roof(0, L, E + (style === 1 ? .95 : .72), style === 2 ? 7 : 9, style === 0 ? 2.8 : 2.2, undefined, []);
+    };
+    // The upper floors directly above Best Kebab are a recognisable sandstone frontage,
+    // not another randomly windowed tenement: two sash windows and framed wall panels
+    // sit immediately above the shop fascia, as seen in street-level photographs.
+    const cornerUpper = (L, G, E) => {
+      const nf = Math.max(1, Math.round((E - G) / 3.7)), fh = (E - G) / nf, col = [.49, .455, .39];
+      const hs = [];
+      for (let f = 0; f < nf; f++) for (const u of [1.25, 4.55]) hs.push({ u, v: G + f * fh + fh * .52, hw: .58, hh: Math.min(1.05, fh * .31), f });
+      K.wall(0, L, G - .12, E, hs, col, 2, -.04);
+      hs.forEach(h => K.window(h, { col, layer: 2, id: nid(), bars: [2, 2], hood: h.f ? 0 : 1, d: .2, w: -.04 }));
+      // Dark framed display/poster panels between and to the right of the windows.
+      for (const [u, v, w, h, tone] of [[2.85, G + .62, .78, 1.62, [.16, .20, .19]], [5.65, G + .72, .42, 1.5, [.20, .13, .10]]]) {
+        K.box('paint', u - w / 2 - .055, u + w / 2 + .055, v - .055, v + h + .055, .015, .10, [.25, .22, .18], 2);
+        K.box('paint', u - w / 2, u + w / 2, v, v + h, .10, .13, tone, 2);
+        K.box('paint', u - w / 2 + .07, u + w / 2 - .07, v + .16, v + h - .16, .132, .145, [.48, .37, .25], 2);
+      }
+      K.entab(0, L, E, .72, col, .8);
+      K.roof(0, L, E + .72, 8, 2.2, undefined, []);
+    };
+    K.at(q(0), q(6.2), ground(...[q(0)[0] - .6, q(0)[1] - .1])); cornerUpper(K.L, 4.1, top - K.y);
     for (const [u0, u1, name, c, o] of [[6.2, 16.6, 'Mosob Bar & Restaurant', BLK, { stall: .7, door: .12 }], [16.6, 22, '', GREY.map(x => x * .5), {}], [22, 27.4, 'The Attick', CLARET, { door: .2 }], [27.4, 33, 'G1 dental', NAVY, {}], [33, 39, '', BLK, {}], [39, 45, '', GREEN, {}], [45, 51, '', BLK, {}], [51, 57, '', NAVY, {}], [57, 63.6, '', BLK, {}], [63.6, 69.9, 'LOVEmusic', CLARET, { door: .5 }]]) { K.at(q(u0), q(u1), g0((u0 + u1) / 2) + .1); const L = K.L, G = 4.1; K.box('stone', 0, .32, -2, G - .1, -.4, .05, col, 2); K.box('stone', L - .32, L, -2, G - .1, -.4, .05, col, 2); K.shop(.32, L - .32, 0, G - .2, nid(), name, c, o); K.cornice(0, L, G - .25, .5, col, 0); K.box('stone', 0, L, -3, .02, -.6, .02, [.1, .1, .1], 4); up(L, G, top - K.y); }
     K.at([60.98, -221.48], a, ground(...a)); K.box('paint', 0, K.L, .79, 4, -.3, 0, [.62, .605, .57]); K.box('paint', 0, K.L, -3, .79, -.3, .03, [.016, .016, .018]); K.box('paint', 0, K.L, 3.84, 4.1, -.1, .34, [.02, .02, .022]); up(K.L, 4.1, top - K.y); }
 
