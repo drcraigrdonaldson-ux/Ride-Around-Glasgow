@@ -53,6 +53,23 @@ float fR=.9,fM=0.,fH=0.;
  float soot=smoothstep(.45,.85,texture2D(uN,vec2(u*.13,v*.012)+sd).g*.7+n1.r*.5); 
  float top=H-v; soot=max(soot*.75,.75*smoothstep(2.6,0.,top)*n2.g); soot=max(soot,.55*smoothstep(1.4,0.,v)); 
  if(st<1.5||st>3.5) c=mix(c,c*vec3(.38,.37,.36),clamp(soot,0.,1.)*.4);
+ // Glasgow sandstone: subtle sediment bands, uneven mineral tone and rain run-off beneath ledges.
+ // Keep this shader-only so the extra surface character costs no additional draw calls or meshes.
+ if(st<.5){
+   float coursePhase=v*2.65+h11(sd*17.)*.22;
+   float course=1.-.055*(1.-smoothstep(.0,.045,abs(fract(coursePhase)-.5)*.12));
+   float mineral=texture2D(uN,vec2(u*.17+sd*11.,v*.31)).b;
+   float grainFine=texture2D(uN,vec2(u*2.8+sd*31.,v*3.6)).r;
+   float stainSeed=floor(u*1.35+sd*13.);
+   float stain=h21(vec2(stainSeed,sd*47.));
+   float streakX=fract(u*1.35+sd*13.);
+   float streakWidth=.018+.035*stain;
+   float streak=smoothstep(streakWidth,0.,abs(streakX-.5))*(1.-smoothstep(0.,.8,v))*step(.48,stain);
+   float ledgeShade=smoothstep(.18,0.,fract(v*2.65+h11(sd*17.)*.22))*.12;
+   c*=course*(.94+.12*mineral+.045*(grainFine-.5));
+   c*=1.-streak*.16;
+   c*=1.-ledgeShade;
+ }
  c=mix(c,c*vec3(.7,.85,.6),.4*smoothstep(.62,.8,n1.g)*smoothstep(5.,0.,v)*(1.-fr*.5));
  // layout
  float gf=fr>.5?4.6:3.9; float usable=H-gf-1.1; float nf=max(1.,floor(usable/3.6+.4)); float fh=usable/nf; if(H<7.5){gf=0.;nf=max(1.,floor((H-.8)/3.4));fh=(H-.8)/nf;}
