@@ -63,7 +63,7 @@ export class Kit {
     for (let i = 0; i < basket; i++) { const x = u0 + (i + .5) * (u1 - u0) / basket, y = f - .55, q = rng(i * 7 + 3); this.box('metal', x - .012, x + .012, y + .35, y + .9, .4, .43, [.04, .04, .04]); for (let k = 0; k < 46; k++) { const a = q() * 6.28, b = Math.acos(q() * 1.7 - .7), R = .3 * (.75 + q() * .4), v2 = q(); this.geo('paint', new THREE.IcosahedronGeometry(.045 + q() * .045, 0), x + Math.sin(b) * Math.cos(a) * R, y + Math.cos(b) * R * .85, .42 + Math.sin(b) * Math.sin(a) * R, v2 < .62 ? [.07 + q() * .06, .15 + q() * .08, .035] : v2 < .8 ? [.55, .08, .2] : v2 < .9 ? [.6, .5, .55] : [.5, .3, .04]); } }
     if (awn) { const a0 = u0 + .15, a1 = u1 - .15, vt = f - .02, vb = vt - .62, w1 = 1.35, stripes = Math.max(6, Math.round((a1 - a0) / .3)), c2 = Math.floor(id * 3) % 2 ? [.62, .58, .5] : col.map(x => x * .55 + .01), l = Math.hypot(w1, vt - vb), n = [0, w1 / l, (vt - vb) / l]; for (let i = 0; i < stripes; i++) { const x = a0 + (a1 - a0) * i / stripes, y = a0 + (a1 - a0) * (i + 1) / stripes, c = i % 2 ? c2 : col.map(q => Math.min(.5, q * 2.2 + .02)); this.quad('paint', [x, vb, w1], [y, vb, w1], [y, vt, .1], [x, vt, .1], n, c); this.quad('paint', [y, vb - .01, w1], [x, vb - .01, w1], [x, vt - .01, .1], [y, vt - .01, .1], n.map(q => -q), c.map(q => q * .6)); this.quad('paint', [x, vb - .2, w1 + .005], [y, vb - .2, w1 + .005], [y, vb, w1], [x, vb, w1], [0, 0, 1], c); } }
     if (name) this.signs.push({ p: this.P((u0 + u1) / 2, f + (fascia - .1) / 2, .112), T: this.T, w: Math.min(u1 - u0 - .5, 4.6), name }); }
-  roof(u0, u1, v, depth, rise, col = [.27, .29, .32], dormers = []) { const s = rise * .62, C = col; this.quad('stone', [u0, v, -.35], [u1, v, -.35], [u1, v + rise, -.35 - s], [u0, v + rise, -.35 - s], [0, s / Math.hypot(s, rise), rise / Math.hypot(s, rise)], C, 5); this.quad('stone', [u0, v + rise, -.35 - s], [u1, v + rise, -.35 - s], [u1, v + rise + .1, -depth], [u0, v + rise + .1, -depth], [0, 1, 0], C.map(x => x * 1.2), 4); this.quad('stone', [u0, v, -.3], [u0, v + rise, -.35 - s], [u0, v + rise, -depth], [u0, v, -depth], [-1, 0, 0], [.4, .36, .3], 2); this.quad('stone', [u1, v + rise, -.35 - s], [u1, v, -.3], [u1, v, -depth], [u1, v + rise, -depth], [1, 0, 0], [.4, .36, .3], 2); for (const u of dormers) this.dormer(u, v + .1, rise, C); }
+  roof(u0, u1, v, depth, rise, col = [.27, .29, .32], dormers = [], hip = [0, 0]) { /* hip: this end turns a corner, so it slopes away instead of ending in a wall */ const s = rise * .62, C = col, t0 = u0 + (hip[0] ? .35 + s : 0), t1 = u1 - (hip[1] ? .35 + s : 0); this.quad('stone', [u0, v, -.35], [u1, v, -.35], [t1, v + rise, -.35 - s], [t0, v + rise, -.35 - s], [0, s / Math.hypot(s, rise), rise / Math.hypot(s, rise)], C, 5); this.quad('stone', [t0, v + rise, -.35 - s], [t1, v + rise, -.35 - s], [t1, v + rise + .1, -depth], [t0, v + rise + .1, -depth], [0, 1, 0], C.map(x => x * 1.2), 4); if (!hip[0]) this.quad('stone', [u0, v, -.3], [u0, v + rise, -.35 - s], [u0, v + rise, -depth], [u0, v, -depth], [-1, 0, 0], [.4, .36, .3], 2); if (!hip[1]) this.quad('stone', [u1, v + rise, -.35 - s], [u1, v, -.3], [u1, v, -depth], [u1, v + rise, -depth], [1, 0, 0], [.4, .36, .3], 2); for (const u of dormers) this.dormer(u, v + .1, rise, C); }
   dormer(u, v, rise, C) { const z = -.75, hw = .62, h = Math.min(1.5, rise * .8); this.box('stone', u - hw - .1, u + hw + .1, v, v + h, z - 1.6, z, C, 5); this.sash({ u, v: v + h / 2, hw: hw - .04, hh: h / 2 - .1 }, -.08, u * 7.7, { w: z, frame: [.8, .78, .72] }); this.geo('stone', new THREE.CylinderGeometry(hw + .2, hw + .2, 1.75, 16, 1, false, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2).scale(1, .45, 1), u, v + h, z - .75, [.33, .35, .37], 4); }
   chimney(u, v, w, n, col) { const l = n * .42 + .3; this.box('stone', u - .45, u + .45, v - 2, v + 1.7, w - l, w, col, 0, true); this.box('stone', u - .54, u + .54, v + 1.45, v + 1.66, w - l - .09, w + .09, col.map(x => x * .9), 2, true); for (let i = 0; i < n; i++) this.geo('stone', POT, u, v + 1.7, w - .36 - i * .42, [.55, .3, .19], 2); }
 }
@@ -146,9 +146,8 @@ export function buildStretch(scene) {
         K.roof(0, L, E + (style === 1 ? .95 : .72), style === 2 ? 7 : 9, style === 0 ? 2.8 : 2.2, undefined, []);
       }
     };
-    // The upper floors directly above Best Kebab are a recognisable sandstone frontage,
-    // not another randomly windowed tenement: two sash windows and framed wall panels
-    // sit immediately above the shop fascia, as seen in street-level photographs.
+    // The upper floor directly above Best Kebab. Two sash windows are an estimate
+    // (see ESTIMATES.md) until there is an openly licensed photograph to check against.
     const cornerUpper = (L, G, E) => {
       const nf = Math.max(1, Math.round((E - G) / 3.7)), fh = (E - G) / nf, col = [.49, .455, .39];
       const hs = [];
@@ -169,17 +168,11 @@ export function buildStretch(scene) {
       for (const u of [3.1]) {
         K.box('stone', u - .045, u + .045, G, E, -.11, -.025, [.46, .425, .365], 2);
       }
-      // Dark framed display/poster panels between and to the right of the windows.
-      for (const [u, v, w, h, tone] of [[2.85, G + .62, .78, 1.62, [.16, .20, .19]], [5.65, G + .72, .42, 1.5, [.20, .13, .10]]]) {
-        K.box('paint', u - w / 2 - .055, u + w / 2 + .055, v - .055, v + h + .055, .015, .10, [.25, .22, .18], 2);
-        K.box('paint', u - w / 2, u + w / 2, v, v + h, .10, .13, tone, 2);
-        K.box('paint', u - w / 2 + .07, u + w / 2 - .07, v + .16, v + h - .16, .132, .145, [.48, .37, .25], 2);
-      }
       K.entab(0, L, E, .72, col, .8);
       // A modest parapet and two chimney stacks give the corner roof a recognisable
       // Glasgow tenement silhouette without adding invented dormer windows.
       K.box('stone', 0, L, E + .62, E + .78, -.45, .12, [.43, .40, .35], 2);
-      K.roof(0, L, E + .78, 8, 2.2, undefined, []);
+      K.roof(0, L, E + .78, 8, 2.2, undefined, [], [1, 0]);
       K.chimney(.42, E + 2.0, -2.4, 2, [.39, .36, .32]);
       K.chimney(L - .42, E + 2.0, -2.4, 2, [.39, .36, .32]);
     };
@@ -192,7 +185,7 @@ export function buildStretch(scene) {
     const facadeTop = top - K.y, facadeStone = [.49, .455, .39];
     K.entab(0, K.L, facadeTop, .78, facadeStone, .85);
     K.roof(0, K.L, facadeTop + .78, 8, 2.2, undefined, []);
-    // Queen Street return elevation of the Best Kebab corner block. Keep the
+    // Bath Street return elevation of the Best Kebab corner block. Keep the
     // ground-floor side mostly plain, but give the long side wall the stone
     // courses, corner quoins and rainwater pipe that break up the flat slab.
     K.at([60.98, -221.48], a, ground(...a));
@@ -214,7 +207,9 @@ export function buildStretch(scene) {
     }
     // Return cornice joins visually to the Dundas Street roofline.
     K.box('stone', 0, K.L, 3.98, 4.12, -.38, .08, [.42, .39, .34], 2);
-    up(K.L, 4.1, top - K.y);
+    up(K.L, 4.1, top - K.y, false);
+    K.entab(0, K.L, top - K.y, .72, col, .8); K.box('stone', 0, K.L, top - K.y + .62, top - K.y + .78, -.45, .12, [.43, .40, .35], 2);
+    K.roof(0, K.L, top - K.y + .78, 7, 2.18, undefined, [], [0, 1]);
   }
 
   { // --- West George Street, opposite the station: an unfinished hotel, bare concrete frame with a grey hoarding (as photographed in 2024)

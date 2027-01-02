@@ -63,11 +63,11 @@ float fR=.9,fM=0.,fH=0.;
    float stainSeed=floor(u*1.35+sd*13.);
    float stain=h21(vec2(stainSeed,sd*47.));
    float streakX=fract(u*1.35+sd*13.);
-   float streakWidth=.018+.035*stain;
-   float streak=(1.-smoothstep(0.,streakWidth,abs(streakX-.5)))*(1.-smoothstep(0.,.8,v))*step(.48,stain);
+   float streakWidth=.05+.10*stain;
+   float streak=(1.-smoothstep(0.,streakWidth,abs(streakX-.5)))*smoothstep(3.4+2.*stain,.2,top)*step(.48,stain);
    float ledgeShade=(1.-smoothstep(0.,.18,fract(v*2.65+h11(sd*17.)*.22)))*.12;
    c*=course*(.94+.12*mineral+.045*(grainFine-.5));
-   c*=1.-streak*.16;
+   c*=1.-streak*.26;
    c*=1.-ledgeShade;
  }
  c=mix(c,c*vec3(.7,.85,.6),.4*smoothstep(.62,.8,n1.g)*smoothstep(5.,0.,v)*(1.-fr*.5));
